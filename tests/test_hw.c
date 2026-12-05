@@ -197,6 +197,25 @@ static void test_vga_dac(void)
     hw_out8(0x3C7, 0x17);
     CHECK(hw_in8(0x3C9) == 0 && hw_in8(0x3C9) == 63 && hw_in8(0x3C9) == 0);
 
+    /* Split screen: top from page 2000h, rows from 100 down from address 0
+     * (SR1's dashboard). VGA line compare counts double-scanned lines. */
+    hw_out16(0x3C4, 0x0F02);
+    vram_write(0xA2000 + 99 * 40, 0x00); /* page row 99: colour 0 */
+    vram_write(0xA0000, 0xFF);           /* address 0: colour 15 (dashboard) */
+    hw_out16(0x3D4, 0x200C);
+    hw_out16(0x3D4, 0x000D);
+    hw_out16(0x3D4, (uint16_t)(0xC7 << 8 | 0x18)); /* LC = 199 */
+    hw_out8(0x3D4, 0x07);
+    uint8_t r7 = hw_in8(0x3D5);
+    hw_out8(0x3D5, r7 & (uint8_t)~0x10);
+    hw_out8(0x3D4, 0x09);
+    uint8_t r9 = hw_in8(0x3D5);
+    CHECK(r9 & 0x80);
+    hw_out8(0x3D5, r9 & (uint8_t)~0x40);
+    hw_video_render(frame, &w, &h);
+    CHECK((frame[99 * 320] & 0xFFFFFF) == 0x000000);
+    CHECK((frame[100 * 320] & 0xFFFFFF) == 0x00FF00); /* DAC 17h set green above */
+
     set_mode(0x13);
     for (int x = 0; x < 256; x++) vram_write(0xA0000 + (uint32_t)x, (uint8_t)x);
     hw_video_render(frame, &w, &h);

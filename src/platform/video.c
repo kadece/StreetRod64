@@ -186,6 +186,12 @@ void video_set_mode(uint8_t mode)
         return;
     }
 
+    /* CRTC split-screen registers as the BIOS leaves them: line compare off
+     * (all ones), and on VGA the 200-line modes are double scanned. */
+    v.crtc[0x18] = 0xFF;
+    v.crtc[0x07] |= 0x10;
+    v.crtc[0x09] = is_vga() ? (uint8_t)(0x40 | (lines200 && v.disp != DISP_TEXT ? 0x80 : 0)) : 0;
+
     if (lines200) {
         for (int i = 0; i < 8; i++) {
             v.attr[i] = (uint8_t)i;
@@ -685,8 +691,14 @@ unsigned hw_video_render(uint32_t *px, int *w, int *h)
         uint32_t start = (uint32_t)(v.crtc[0x0C] << 8 | v.crtc[0x0D]);
         uint32_t pitch = (uint32_t)v.crtc[0x13] * 2;
         if (!pitch) pitch = (uint32_t)v.width / 8;
+        /* Line compare: from the scan line after it, the display restarts
+         * at address 0 (split screen; SR1 keeps its dashboard there). */
+        uint32_t lc = v.crtc[0x18] | (uint32_t)(v.crtc[0x07] & 0x10) << 4;
+        if (is_vga()) lc |= (uint32_t)(v.crtc[0x09] & 0x40) << 3;
+        uint32_t scans = ((uint32_t)(v.crtc[0x09] & 0x1F) + 1) * (is_vga() && (v.crtc[0x09] & 0x80) ? 2 : 1);
+        int split = (int)((lc + scans) / scans);
         for (y = 0; y < v.height; y++) {
-            uint32_t line = start + (uint32_t)y * pitch;
+            uint32_t line = y < split ? start + (uint32_t)y * pitch : (uint32_t)(y - split) * pitch;
             for (x = 0; x < v.width; x += 8) {
                 uint32_t o = (line + (uint32_t)(x >> 3)) & 0xFFFF;
                 uint8_t p0 = v.planes[0][o], p1 = v.planes[1][o], p2 = v.planes[2][o], p3 = v.planes[3][o];
