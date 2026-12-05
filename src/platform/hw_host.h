@@ -40,6 +40,10 @@ struct hw_host {
     void (*exit)(int code);                      /* must not return */
     void (*log)(const char *msg);
     void (*fatal)(const char *msg);              /* tell the user; may be NULL */
+    /* Front-end settings a game's own setup screen may show (see hw_option).
+     * set != NULL: change and keep it; cur != NULL: the value now. Returns
+     * 0, or -1 for a key the front end does not know. May be NULL. */
+    int (*option)(const char *key, const char *set, char *cur, int cur_len);
 };
 
 int hw_init(const struct hw_config *cfg, const struct hw_host *host);

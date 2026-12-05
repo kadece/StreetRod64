@@ -203,6 +203,12 @@ void hw_log(int once, const char *fmt, ...);
 /* Unrecoverable error: logs, shows a message box, exits with code 3. */
 void hw_fatal(const char *fmt, ...);
 
+/* Front-end options for a game's setup screen, by name: "fullscreen" (0/1),
+ * "scale" (4:3, integer, stretch), "mouse" (0/1). set != NULL changes the
+ * option (kept in the settings file); cur receives the current value.
+ * Returns 0, or -1 if the option is unknown or there is no front end. */
+int hw_option(const char *key, const char *set, char *cur, size_t cur_len);
+
 #ifdef __cplusplus
 }
 #endif

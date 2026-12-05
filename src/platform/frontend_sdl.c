@@ -428,6 +428,27 @@ static void host_audio_push(const int16_t *stereo, int frames)
 
 static int host_audio_queued(void) { return f.audio ? SDL_GetAudioStreamQueued(f.audio) / 4 : 0; }
 
+/* hw_option for the game's setup screen: change a setting, keep it in the
+ * ini, report it. */
+static int host_option(const char *key, const char *set, char *cur, int cur_len)
+{
+    static const char *scale[] = {"4:3", "integer", "stretch"};
+    if (!SDL_strcasecmp(key, "fullscreen")) {
+        if (set) { f.set.fullscreen = set[0] == '1'; apply_fullscreen(); }
+        if (cur) SDL_snprintf(cur, (size_t)cur_len, "%d", f.set.fullscreen ? 1 : 0);
+    } else if (!SDL_strcasecmp(key, "scale")) {
+        if (set && sr_settings_set(&f.set, "scale", set) != 0) return -1;
+        if (cur) SDL_snprintf(cur, (size_t)cur_len, "%s", scale[f.set.scale]);
+    } else if (!SDL_strcasecmp(key, "mouse")) {
+        if (set) f.set.hw.mouse = set[0] == '1';
+        if (cur) SDL_snprintf(cur, (size_t)cur_len, "%d", f.set.hw.mouse ? 1 : 0);
+    } else {
+        return -1;
+    }
+    if (set) { update_title(); sr_settings_save(&f.set, f.ini_path); }
+    return 0;
+}
+
 static void shutdown_all(void)
 {
     if (f.quitting) return;
@@ -535,7 +556,7 @@ int main(int argc, char **argv)
 
     struct hw_host host = {
         host_time_us, host_sleep_us, host_pump, host_present,
-        host_audio_push, host_audio_queued, host_exit, host_log, host_fatal,
+        host_audio_push, host_audio_queued, host_exit, host_log, host_fatal, host_option,
     };
     SDL_CreateDirectory(f.set.hw.save_dir);
     {

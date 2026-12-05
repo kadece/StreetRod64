@@ -35,6 +35,18 @@ void hw_config_defaults(struct hw_config *cfg)
 }
 
 const struct hw_config *hw_get_config(void) { return &g_cfg; }
+
+int hw_option(const char *key, const char *set, char *cur, size_t cur_len)
+{
+    if (!key) return -1;
+    if (set && !strcmp(key, "mouse")) g_cfg.mouse = set[0] == '1' || set[0] == 'o' || set[0] == 'y';
+    if (g_host.option) return g_host.option(key, set, cur, (int)cur_len);
+    if (!strcmp(key, "mouse")) {
+        if (cur && cur_len > 1) { cur[0] = g_cfg.mouse ? '1' : '0'; cur[1] = 0; }
+        return 0;
+    }
+    return -1;
+}
 enum hw_adapter hw_config_adapter(void) { return g_cfg.adapter; }
 
 int hw_init(const struct hw_config *cfg, const struct hw_host *host)
