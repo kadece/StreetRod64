@@ -185,6 +185,15 @@ int hw_remove(const char *dos_name);
  * exist. Valid until the next call. */
 const char *hw_resolve_path(const char *dos_name);
 
+/* Folder the game files are read from (host path). */
+const char *hw_game_dir(void);
+/* Switch to another game folder, for front ends that pick one of several
+ * games: a relative path is taken from the current game folder. */
+void hw_set_game_dir(const char *host_dir);
+/* Keep this game's saves in a subfolder of the save folder (created on
+ * demand), so games sharing one save folder do not see each other's files. */
+void hw_set_save_subdir(const char *name);
+
 /* ---------------------------------------------------------------- misc */
 
 /* Log a message (once per distinct message when once != 0). The SDL front

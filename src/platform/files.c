@@ -221,3 +221,30 @@ int hw_remove(const char *dos_name)
     errno = hw_resolve_path(dos_name) ? EACCES : ENOENT;
     return -1;
 }
+
+const char *hw_game_dir(void) { return g_cfg.game_dir; }
+
+static int is_absolute(const char *p)
+{
+    return p[0] == '/' || p[0] == '\\' || (p[0] && p[1] == ':');
+}
+
+void hw_set_game_dir(const char *host_dir)
+{
+    char tmp[sizeof g_cfg.game_dir];
+    if (is_absolute(host_dir)) snprintf(tmp, sizeof tmp, "%s", host_dir);
+    else {
+        size_t n = strlen(g_cfg.game_dir);
+        int sep = n && (g_cfg.game_dir[n - 1] == '/' || g_cfg.game_dir[n - 1] == '\\');
+        snprintf(tmp, sizeof tmp, "%s%s%s", g_cfg.game_dir, sep ? "" : "/", host_dir);
+    }
+    memcpy(g_cfg.game_dir, tmp, sizeof tmp);
+}
+
+void hw_set_save_subdir(const char *name)
+{
+    char tmp[sizeof g_cfg.save_dir];
+    snprintf(tmp, sizeof tmp, "%s/%s", g_cfg.save_dir, name);
+    memcpy(g_cfg.save_dir, tmp, sizeof tmp);
+    mkdirs(g_cfg.save_dir);
+}
