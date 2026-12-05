@@ -39,6 +39,7 @@ struct hw_host {
     int (*audio_queued)(void);                   /* frames still queued */
     void (*exit)(int code);                      /* must not return */
     void (*log)(const char *msg);
+    void (*fatal)(const char *msg);              /* tell the user; may be NULL */
 };
 
 int hw_init(const struct hw_config *cfg, const struct hw_host *host);

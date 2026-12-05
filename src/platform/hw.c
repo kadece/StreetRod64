@@ -100,6 +100,18 @@ void hw_log(int once, const char *fmt, ...)
     else fprintf(stderr, "%s\n", buf);
 }
 
+void hw_fatal(const char *fmt, ...)
+{
+    char buf[1024];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(buf, sizeof buf, fmt, ap);
+    va_end(ap);
+    hw_log(0, "fatal: %s", buf);
+    if (g_host.fatal) g_host.fatal(buf);
+    hw_exit(3);
+}
+
 /* ------------------------------------------------------------ vectors */
 
 hw_isr hw_setvect(uint8_t vector, hw_isr handler)

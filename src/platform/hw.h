@@ -187,8 +187,12 @@ const char *hw_resolve_path(const char *dos_name);
 
 /* ---------------------------------------------------------------- misc */
 
-/* Log a message (once per distinct format string when once != 0). */
+/* Log a message (once per distinct message when once != 0). The SDL front
+ * end writes the log to streetrod64.log in the save folder (new file each
+ * run) as well as to SDL_Log. */
 void hw_log(int once, const char *fmt, ...);
+/* Unrecoverable error: logs, shows a message box, exits with code 3. */
+void hw_fatal(const char *fmt, ...);
 
 #ifdef __cplusplus
 }

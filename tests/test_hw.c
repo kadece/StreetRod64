@@ -45,7 +45,7 @@ static char scratch[512];
 
 static void boot(enum hw_adapter a, enum hw_sound snd)
 {
-    struct hw_host host = {f_time, f_sleep, NULL, f_present, f_push, f_queued, NULL, f_log};
+    struct hw_host host = {f_time, f_sleep, NULL, f_present, f_push, f_queued, NULL, f_log, NULL};
     hw_config_defaults(&cfg);
     cfg.adapter = a;
     cfg.sound = snd;
@@ -359,7 +359,7 @@ static void test_timer(void)
 
     /* Speed factor 2: twice the interrupts per host second. */
     hw_set_timer_handler(NULL);
-    struct hw_host host = {f_time, f_sleep, NULL, f_present, f_push, f_queued, NULL, f_log};
+    struct hw_host host = {f_time, f_sleep, NULL, f_present, f_push, f_queued, NULL, f_log, NULL};
     cfg.speed = 2.0;
     hw_init(&cfg, &host);
     isr_calls = 0;

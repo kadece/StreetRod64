@@ -41,6 +41,7 @@ static struct {
     const char *script;    /* SR64_TEST_SCRIPT, consumed as it runs */
     uint64_t script_wait;  /* SDL ticks (ms) when the next step may run */
     int shot_count;
+    FILE *log;             /* streetrod64.log in the save folder */
 } f;
 
 /* ------------------------------------------------- SDL scancode -> XT */
@@ -418,6 +419,8 @@ static void shutdown_all(void)
     if (f.tex) SDL_DestroyTexture(f.tex);
     if (f.ren) SDL_DestroyRenderer(f.ren);
     if (f.win) SDL_DestroyWindow(f.win);
+    if (f.log) fclose(f.log);
+    f.log = NULL;
     SDL_Quit();
 }
 
@@ -427,7 +430,21 @@ static void host_exit(int code)
     exit(code);
 }
 
-static void host_log(const char *msg) { SDL_Log("%s", msg); }
+static void host_log(const char *msg)
+{
+    SDL_Log("%s", msg);
+    if (f.log) {
+        fprintf(f.log, "[%8.3f] %s\n", (double)SDL_GetTicks() / 1000.0, msg);
+        fflush(f.log);
+    }
+}
+
+static void host_fatal(const char *msg)
+{
+    char text[1400];
+    SDL_snprintf(text, sizeof text, "%s\n\nDetails: %s/streetrod64.log", msg, f.set.hw.save_dir);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, f.set.title, text, f.win);
+}
 
 /* --------------------------------------------------------------- main */
 
@@ -493,9 +510,15 @@ int main(int argc, char **argv)
 
     struct hw_host host = {
         host_time_us, host_sleep_us, host_pump, host_present,
-        host_audio_push, host_audio_queued, host_exit, host_log,
+        host_audio_push, host_audio_queued, host_exit, host_log, host_fatal,
     };
     SDL_CreateDirectory(f.set.hw.save_dir);
+    {
+        char lp[1200];
+        SDL_snprintf(lp, sizeof lp, "%s/streetrod64.log", f.set.hw.save_dir);
+        f.log = fopen(lp, "w");
+        if (f.log) fprintf(f.log, "%s log\n", f.set.title);
+    }
     hw_init(&f.set.hw, &host);
     f.script = SDL_getenv("SR64_TEST_SCRIPT");
     atexit(shutdown_all);
