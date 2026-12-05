@@ -653,6 +653,20 @@ static void test_settings(void)
     CHECK(sr_settings_load(&t, path) == 0);
     CHECK(t.fullscreen == 1 && t.fs_w == 1920 && t.hw.adapter == HW_ADAPTER_TANDY && t.scale == SR_SCALE_INTEGER);
     CHECK(sr_settings_set(&t, "adapter", "matrox") != 0);
+
+    /* Mouse on by default; an old ini without a version loses mouse = 0,
+     * a current one keeps it. */
+    sr_settings_defaults(&t);
+    CHECK(t.hw.mouse == 1);
+    FILE *f = fopen(path, "w");
+    if (f) { fputs("[input]\nmouse = 0\n", f); fclose(f); }
+    sr_settings_load(&t, path);
+    CHECK(t.hw.mouse == 1);
+    t.hw.mouse = 0;
+    CHECK(sr_settings_save(&t, path) == 0);
+    sr_settings_defaults(&t);
+    sr_settings_load(&t, path);
+    CHECK(t.hw.mouse == 0);
 }
 
 int game_main(int argc, char **argv) { (void)argc; (void)argv; return 0; }

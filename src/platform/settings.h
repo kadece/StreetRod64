@@ -20,7 +20,11 @@ struct sr_settings {
     int vsync;
     int list_modes;        /* --list-modes: print and exit */
     char title[64];
+    int file_version;      /* settings_version read from the ini (0 = none) */
 };
+
+/* Bumped when a default changes in a way old ini files must not keep. */
+#define SR_SETTINGS_VERSION 2
 
 void sr_settings_defaults(struct sr_settings *s);
 /* Missing file: keeps the defaults. Returns 0 if the file was read. */

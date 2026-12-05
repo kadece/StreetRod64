@@ -25,7 +25,7 @@ void hw_config_defaults(struct hw_config *cfg)
     cfg->adapter = HW_ADAPTER_NONE;
     cfg->sound = HW_SOUND_ADLIB;
     cfg->speed = 1.0;
-    cfg->mouse = 0;
+    cfg->mouse = 1; /* SR1 is mouse-driven; it has its own "nomouse" option */
     cfg->joystick = 1;
     cfg->audio_rate = 48000;
     cfg->volume = 80;

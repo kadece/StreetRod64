@@ -116,6 +116,7 @@ int sr_settings_set(struct sr_settings *s, const char *key, const char *v)
         }
         return 0;
     }
+    if (!strcasecmp(key, "settings_version")) { s->file_version = atoi(v); return 0; }
     if (!strcasecmp(key, "game_dir")) { snprintf(s->hw.game_dir, sizeof s->hw.game_dir, "%s", v); return 0; }
     if (!strcasecmp(key, "save_dir")) { snprintf(s->hw.save_dir, sizeof s->hw.save_dir, "%s", v); return 0; }
     return -1;
@@ -145,6 +146,10 @@ int sr_settings_load(struct sr_settings *s, const char *path)
         if (sr_settings_set(s, k, v) != 0) fprintf(stderr, "%s: ignoring \"%s = %s\"\n", path, k, v);
     }
     fclose(f);
+    /* Version 1 files (no settings_version) stored mouse = 0, the old
+     * default, for everyone: take the new default instead. */
+    if (s->file_version < 2) s->hw.mouse = 1;
+    s->file_version = SR_SETTINGS_VERSION;
     return 0;
 }
 
@@ -153,7 +158,8 @@ int sr_settings_save(const struct sr_settings *s, const char *path)
     if (!path || !path[0]) return -1;
     FILE *f = fopen(path, "w");
     if (!f) return -1;
-    fprintf(f, "; StreetRod64 settings. Written on exit; edit while the game is closed.\n[video]\n");
+    fprintf(f, "; StreetRod64 settings. Written on exit; edit while the game is closed.\n");
+    fprintf(f, "settings_version = %d\n[video]\n", SR_SETTINGS_VERSION);
     fprintf(f, "fullscreen = %d\n", s->fullscreen);
     if (s->fs_w > 0) fprintf(f, "fullscreen_mode = %dx%d@%.0f\n", s->fs_w, s->fs_h, s->fs_hz);
     else fprintf(f, "fullscreen_mode = desktop\n");
