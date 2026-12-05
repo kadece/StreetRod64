@@ -47,8 +47,8 @@ blocks the game.
 | --- | --- | --- |
 | EGA/VGA | 3C0-3CF, 3D4/3D5, 3DA, A0000 | 4 x 64 KB planes, latches, write modes 0-3, read modes 0-1, rotate/ALU, set/reset, bit mask, map mask, CRTC start address (page flipping) and offset, attribute palette, DAC (VGA). Modes 0Dh, 0Eh, 10h, 12h, 13h. |
 | CGA | 3D8, 3D9, B8000 | Modes 04h/05h/06h, palettes and intensity through 3D9h, text modes 00h-03h. |
-| Tandy 1000 | 3DA/3DE (video array), 3DF (page), B8000 | Mode 09h, 4 banks of 8 KB, CRT and CPU pages for double buffering, palette registers. ROM signature "Tandy" and machine id FFh when `adapter = tandy`. |
-| Hercules | 3B4/3B5, 3B8, 3BA, 3BF, B0000 | 720x348, two pages, mode/config registers as on the card; colour of the monitor is a setting. MDA text mode 07h. |
+| Tandy 1000 | 3DA/3DE (video array), 3DF (page), B8000 | Mode 09h, 4 banks of 8 KB, CRT and CPU pages for double buffering, palette registers (also through INT 10h AX=1000h-1002h, as the Tandy BIOS does). ROM signature "Tandy" and machine id FFh when `adapter = tandy`. |
+| Hercules | 3B4/3B5, 3B8, 3BA, 3BF, B0000 | Geometry from the CRTC (720x348 BIOS setup, 640x300 in SR1), two pages, mode/config registers as on the card; colour of the monitor is a setting. MDA text mode 07h. |
 | PIT | 40h-43h | Channels 0 and 2, latch reads. |
 | Keyboard | 60h, 61h | XT scan codes (E0 prefix for extended keys); BIOS INT 9 keeps shift flags and the 16-key buffer; INT 16h; DOS getch/kbhit. |
 | PC speaker | 61h + PIT channel 2 | Square wave or direct bit toggling, with timing kept to the microsecond. |

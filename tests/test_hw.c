@@ -271,6 +271,14 @@ static void test_tandy(void)
     hw_video_render(frame, &w, &h);
     CHECK((frame[0] & 0xFFFFFF) == 0xAA0000);
     save_png("tandy.png", w, h);
+    /* Tandy BIOS: INT 10h AX=1000h sets the gate-array palette. */
+    union hw_regs r;
+    r.x.ax = 0x1000;
+    r.h.bl = 1;
+    r.h.bh = 0x0E;
+    hw_int86(0x10, &r, &r);
+    hw_video_render(frame, &w, &h);
+    CHECK((frame[0] & 0xFFFFFF) == 0xFFFF55);
 
     /* Not a Tandy: no signature. */
     boot(HW_ADAPTER_EGA, HW_SOUND_NONE);
@@ -298,6 +306,14 @@ static void test_hercules(void)
     hw_video_render(frame, &w, &h);
     CHECK((frame[1] & 0xFFFFFF) == cfg.mono_color);
     save_png("herc.png", w, h);
+    /* SR1's 640x300: 40 characters, 100 rows of 3 scan lines (3 banks). */
+    static const uint8_t sr1[12] = {0x31, 0x28, 0x29, 0x07, 0x6F, 0x02, 0x64, 0x6B, 0x02, 0x02, 0, 0};
+    for (int i = 0; i < 12; i++) { hw_out8(0x3B4, (uint8_t)i); hw_out8(0x3B5, sr1[i]); }
+    hw_out8(0x3B8, 0x0A);
+    vram_write(0xB4000 + 80, 0x80); /* bank 2, row 1 -> scan line 5 */
+    hw_video_render(frame, &w, &h);
+    CHECK(w == 640 && h == 300);
+    CHECK((frame[5 * 640] & 0xFFFFFF) == cfg.mono_color);
     /* Back to text. */
     hw_out8(0x3B8, 0x28);
     hw_video_render(frame, &w, &h);
