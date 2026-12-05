@@ -534,6 +534,18 @@ void video_cga_palette(uint8_t bh, uint8_t bl)
 
 void video_int10_palette(union hw_regs *r, uint8_t *table)
 {
+    if (v.disp == DISP_TANDY16) {
+        /* Tandy 1000 BIOS: the same calls set the video gate array's
+         * 4-bit (IRGB) palette registers. */
+        switch (r->h.al) {
+        case 0x00: v.tandy_pal[r->h.bl & 15] = r->h.bh & 15; return;
+        case 0x01: v.tandy_border = r->h.bh & 15; return;
+        case 0x02:
+            if (table) { for (int i = 0; i < 16; i++) v.tandy_pal[i] = table[i] & 15; v.tandy_border = table[16] & 15; }
+            return;
+        default: break;
+        }
+    }
     switch (r->h.al) {
     case 0x00: if (r->h.bl < 16) v.attr[r->h.bl] = r->h.bh; break;
     case 0x01: v.attr[0x11] = r->h.bh; break;
@@ -731,14 +743,21 @@ unsigned hw_video_render(uint32_t *px, int *w, int *h)
         break;
     }
     case DISP_HERC_GFX: {
-        *w = 720; *h = 348;
+        /* Geometry from the CRTC, as games reprogram it (SR1 uses 640x300:
+         * 40 characters, 100 rows of 3 scan lines, so 3 banks). The BIOS
+         * graphics setup is 45 characters, 87 rows of 4 scan lines. */
+        int bytes = v.herc_crtc[1] * 2, scans = (v.herc_crtc[9] & 3) + 1, rows = v.herc_crtc[6];
+        if (bytes < 16 || bytes > 90 || rows < 10 || rows * scans > 350) { bytes = 90; scans = 4; rows = 87; }
+        int pw = bytes * 8, ph = rows * scans;
+        *w = pw; *h = ph;
         const uint8_t *mem = v.herc + ((v.herc_mode & 0x80) ? 0x8000 : 0);
+        uint32_t start = (uint32_t)(v.herc_crtc[0x0C] << 8 | v.herc_crtc[0x0D]) * 2;
         uint32_t fg = 0xFF000000u | (g_cfg.mono_color & 0xFFFFFF);
         int on = (v.herc_mode & 0x08) != 0;
-        for (y = 0; y < 348; y++) {
-            const uint8_t *line = mem + ((y & 3) << 13) + (y >> 2) * 90;
-            for (x = 0; x < 720; x++)
-                px[y * 720 + x] = on && ((line[x >> 3] >> (7 - (x & 7))) & 1) ? fg : 0xFF000000u;
+        for (y = 0; y < ph; y++) {
+            uint32_t line = (uint32_t)((y % scans) << 13) + ((start + (uint32_t)(y / scans) * (uint32_t)bytes) & 0x1FFF);
+            for (x = 0; x < pw; x++)
+                px[y * pw + x] = on && ((mem[(line + (uint32_t)(x >> 3)) & 0x7FFF] >> (7 - (x & 7))) & 1) ? fg : 0xFF000000u;
         }
         break;
     }
