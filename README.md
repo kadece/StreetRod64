@@ -13,7 +13,10 @@ Etap 1 (formaty danych):
 - `srtool unpack` zdejmuje z SR.EXE kompresję Microsoft EXEPACK, żeby plik
   dało się otworzyć w Ghidrze.
 - `srtool list` / `srtool export` czyta archiwa grafik LIB i zapisuje obrazki
-  jako PNG (SR1 i SE; SR2 jeszcze nie).
+  jako PNG (SR1, SE i SR2; sprite'y CGA z przezroczystością).
+- `srtool snd` / `srtool mus` / `srtool mus2mid` czyta muzykę AdLib ze
+  Street Rod 2 (bank instrumentów MSR.SND, utwory *.MUS) i zamienia utwory
+  na MIDI do odsłuchu.
 - `srviewer` to przeglądarka grafik na SDL3: pełny ekran, wybór rozdzielczości
   pełnoekranowej i trzy tryby skalowania. To pierwszy kawałek warstwy
   platformowej gry.
@@ -31,8 +34,8 @@ cmake --build build --config Release
 ctest --test-dir build -C Release
 ```
 
-Testy na prawdziwych plikach gry: ustaw `SR_GAME_DIR` na folder z SR1 albo SE
-przed `cmake`.
+Testy na prawdziwych plikach gry: ustaw `SR_GAME_DIR` na folder z SR1, SE
+albo SR2 przed `cmake`.
 
 ## Użycie
 
@@ -40,6 +43,9 @@ przed `cmake`.
 srtool unpack C:\gry\SR1\SR.EXE SR1_unpacked.exe
 srtool export C:\gry\SR1\LIB2 obrazki
 srviewer C:\gry\SR1\LIB1 C:\gry\SR1\LIB2
+srtool snd C:\gry\SR2\MSR.SND
+srtool mus C:\gry\SR2\MSRBEG.MUS events
+srtool mus2mid C:\gry\SR2\MSRBEG.MUS C:\gry\SR2\MSR.SND msrbeg.mid
 ```
 
 Klawisze w `srviewer`: strzałki lewo/prawo – obrazek, PgUp/PgDn – plik,

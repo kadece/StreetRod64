@@ -15,6 +15,7 @@ endif()
 
 # Data formats: no dependencies, shared by the tools, the viewer and the game.
 add_library(srdata STATIC
+  src/data/adlib.c
   src/data/exepack.c
   src/data/lib.c
   src/data/png.c

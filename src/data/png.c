@@ -32,18 +32,18 @@ static int chunk(FILE *f, const char *type, const uint8_t *data, size_t n)
            fwrite(t, 1, 4, f) == 4;
 }
 
-int sr_png_write_rgb(const char *path, unsigned w, unsigned h, const uint8_t *rgb)
+static int write_png(const char *path, unsigned w, unsigned h, const uint8_t *rgb, unsigned ch)
 {
     static int inited;
     if (!inited) { crc_init(); inited = 1; }
-    size_t row = (size_t)w * 3 + 1, raw_n = row * h;
+    size_t row = (size_t)w * ch + 1, raw_n = row * h;
     size_t blocks = (raw_n + 65534) / 65535;
     size_t z_n = 2 + raw_n + blocks * 5 + 4;
     uint8_t *raw = malloc(raw_n), *z = malloc(z_n);
     if (!raw || !z) { free(raw); free(z); return -1; }
     for (unsigned y = 0; y < h; y++) {
         raw[y * row] = 0;
-        memcpy(raw + y * row + 1, rgb + (size_t)y * w * 3, (size_t)w * 3);
+        memcpy(raw + y * row + 1, rgb + (size_t)y * w * ch, (size_t)w * ch);
     }
     uint8_t *q = z;
     *q++ = 0x78; *q++ = 0x01;
@@ -67,7 +67,7 @@ int sr_png_write_rgb(const char *path, unsigned w, unsigned h, const uint8_t *rg
         static const uint8_t sig[8] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'};
         uint8_t ihdr[13];
         be32(ihdr, w); be32(ihdr + 4, h);
-        ihdr[8] = 8; ihdr[9] = 2; ihdr[10] = ihdr[11] = ihdr[12] = 0;
+        ihdr[8] = 8; ihdr[9] = ch == 4 ? 6 : 2; ihdr[10] = ihdr[11] = ihdr[12] = 0;
         ok = fwrite(sig, 1, 8, f) == 8 && chunk(f, "IHDR", ihdr, 13) &&
              chunk(f, "IDAT", z, (size_t)(q - z)) && chunk(f, "IEND", NULL, 0);
         ok = (fclose(f) == 0) && ok;
@@ -75,4 +75,14 @@ int sr_png_write_rgb(const char *path, unsigned w, unsigned h, const uint8_t *rg
     free(raw);
     free(z);
     return ok ? 0 : -1;
+}
+
+int sr_png_write_rgb(const char *path, unsigned w, unsigned h, const uint8_t *rgb)
+{
+    return write_png(path, w, h, rgb, 3);
+}
+
+int sr_png_write_rgba(const char *path, unsigned w, unsigned h, const uint8_t *rgba)
+{
+    return write_png(path, w, h, rgba, 4);
 }
