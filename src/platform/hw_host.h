@@ -45,9 +45,9 @@ int hw_init(const struct hw_config *cfg, const struct hw_host *host);
 void hw_shutdown(void);
 const struct hw_config *hw_get_config(void);
 
-/* Largest frame hw_video_render produces (Hercules 720x348, EGA 640x350). */
+/* Largest frame hw_video_render produces (Hercules 720x348, VGA 640x480). */
 #define HW_FRAME_MAX_W 720
-#define HW_FRAME_MAX_H 350
+#define HW_FRAME_MAX_H 480
 
 /* Render what the monitor shows now, as 0xAARRGGBB pixels, row pitch = w.
  * Every mode is meant to fill a 4:3 screen. Returns a frame counter. */
