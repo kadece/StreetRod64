@@ -2,8 +2,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define ENTRY_SIZE 30
-
 /* Run template from the game's data segment (DS:4EEEh in SR1). */
 static const uint8_t run_count[16] = {1, 1, 2, 3, 4, 2, 3, 5, 6, 6, 4, 7, 7, 5, 8, 8};
 static const uint8_t run_value[16] = {0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0x00,
@@ -24,28 +22,71 @@ const uint8_t sr_palette_cga[4][3] = {
 static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | (p[1] << 8)); }
 static uint32_t rd32(const uint8_t *p) { return (uint32_t)rd16(p) | ((uint32_t)rd16(p + 2) << 16); }
 
+/* Reads the entry table with one layout. Returns 0 if every entry is
+ * plausible for that layout. */
+static int parse_entries(const uint8_t *data, size_t size, unsigned count, sr_lib_layout layout,
+                         sr_lib_entry *es, size_t *base_out)
+{
+    size_t esize = layout == SR_LIB_LAYOUT_SR1 ? 30 : 28;
+    size_t base = 2 + (size_t)count * esize;
+    if (base > size) return -1;
+    int cga_file = 0;
+    for (unsigned i = 0; i < count; i++) {
+        const uint8_t *p = data + 2 + (size_t)i * esize;
+        sr_lib_entry *e = &es[i];
+        memset(e, 0, sizeof *e);
+        e->width = rd16(p);
+        e->height = rd16(p + 2);
+        size_t px = (size_t)e->width * e->height;
+        if (layout == SR_LIB_LAYOUT_SR1) {
+            e->unpacked_size = rd16(p + 4);
+            e->flags = p[6];
+            memcpy(e->dict, p + 7, 16);
+            e->reserved = p[23];
+            e->offset = rd32(p + 24);
+            e->packed_size = rd16(p + 28);
+            e->bpp = (e->unpacked_size == px / 4) ? 2 : 4;
+            if (e->bpp == 2) cga_file = 1;
+        } else {
+            e->bpp = p[4];
+            e->flags = p[5];
+            memcpy(e->dict, p + 6, 16);
+            e->offset = rd32(p + 22);
+            e->packed_size = rd16(p + 26);
+            if ((e->bpp != 2 && e->bpp != 4) || e->flags > 2) return -1;
+            /* Sizes as the decoder expects them (same meaning as SR1's field):
+             * EGA single-plane images count as four planes. */
+            size_t u = px * e->bpp / 8;
+            if (e->flags == 1 && e->bpp == 2) { u *= 2; e->has_mask = 1; }
+            if (u > 0xffff) return -1;
+            e->unpacked_size = (uint16_t)u;
+        }
+        if (e->width == 0 || e->height == 0 || base + e->offset + e->packed_size > size)
+            return -1;
+    }
+    /* SR1/SE CGA sprites store image + mask, so their size looks like a
+     * 16-colour image; the library holding CGA images tells them apart. */
+    if (layout == SR_LIB_LAYOUT_SR1 && cga_file)
+        for (unsigned i = 0; i < count; i++)
+            if (es[i].bpp == 4 && es[i].flags == 1) { es[i].bpp = 2; es[i].has_mask = 1; }
+    *base_out = base;
+    return 0;
+}
+
 int sr_lib_open(sr_lib *lib, const uint8_t *data, size_t size, const char **err)
 {
     memset(lib, 0, sizeof *lib);
     if (size < 2) { if (err) *err = "file too small"; return -1; }
     unsigned count = rd16(data);
-    size_t base = 2 + (size_t)count * ENTRY_SIZE;
-    if (count == 0 || base > size) { if (err) *err = "bad entry count"; return -1; }
+    if (count == 0 || 2 + (size_t)count * 28 > size) { if (err) *err = "bad entry count"; return -1; }
 
     sr_lib_entry *es = calloc(count, sizeof *es);
     if (!es) { if (err) *err = "out of memory"; return -1; }
-    for (unsigned i = 0; i < count; i++) {
-        const uint8_t *p = data + 2 + (size_t)i * ENTRY_SIZE;
-        sr_lib_entry *e = &es[i];
-        e->width = rd16(p);
-        e->height = rd16(p + 2);
-        e->unpacked_size = rd16(p + 4);
-        e->flags = p[6];
-        memcpy(e->dict, p + 7, 16);
-        e->reserved = p[23];
-        e->offset = rd32(p + 24);
-        e->packed_size = rd16(p + 28);
-        if (base + e->offset + e->packed_size > size || e->width == 0 || e->height == 0) {
+    size_t base = 0;
+    sr_lib_layout layout = SR_LIB_LAYOUT_SR1;
+    if (parse_entries(data, size, count, layout, es, &base)) {
+        layout = SR_LIB_LAYOUT_SR2;
+        if (parse_entries(data, size, count, layout, es, &base)) {
             free(es);
             if (err) *err = "entry outside file (unsupported LIB layout?)";
             return -1;
@@ -55,6 +96,7 @@ int sr_lib_open(sr_lib *lib, const uint8_t *data, size_t size, const char **err)
     lib->size = size;
     lib->count = count;
     lib->data_base = base;
+    lib->layout = layout;
     lib->entries = es;
     return 0;
 }
@@ -110,8 +152,7 @@ int sr_lib_unpack(const sr_lib *lib, unsigned index, uint8_t *out, const char **
 
 sr_pixel_format sr_lib_entry_format(const sr_lib_entry *e)
 {
-    size_t px = (size_t)e->width * e->height;
-    return (e->unpacked_size == px / 4) ? SR_PIX_CGA_PACKED : SR_PIX_EGA_PLANAR;
+    return e->bpp == 2 ? SR_PIX_CGA_PACKED : SR_PIX_EGA_PLANAR;
 }
 
 void sr_image_to_indexed(const sr_lib_entry *e, const uint8_t *in, uint8_t *pixels)
@@ -133,4 +174,15 @@ void sr_image_to_indexed(const sr_lib_entry *e, const uint8_t *in, uint8_t *pixe
                 c |= (uint8_t)(((in[p * plane + y * bpr + x / 8] >> (7 - x % 8)) & 1) << p);
             pixels[y * w + x] = c;
         }
+}
+
+void sr_image_mask(const sr_lib_entry *e, const uint8_t *in, uint8_t *transparent)
+{
+    unsigned w = e->width, h = e->height;
+    if (!e->has_mask) { memset(transparent, 0, (size_t)w * h); return; }
+    unsigned bpr = (w + 3) / 4;
+    const uint8_t *m = in + (size_t)bpr * h;
+    for (unsigned y = 0; y < h; y++)
+        for (unsigned x = 0; x < w; x++)
+            transparent[y * w + x] = ((m[y * bpr + x / 4] >> (6 - 2 * (x % 4))) & 3) == 3;
 }
