@@ -485,9 +485,12 @@ int main(int argc, char **argv)
         SDL_snprintf(f.ini_path, sizeof f.ini_path, "%sstreetrod64.ini", pref);
         SDL_snprintf(f.set.hw.save_dir, sizeof f.set.hw.save_dir, "%ssaves", pref);
     }
+    sr_settings_load(&f.set, f.ini_path);
+    /* The game files are next to the exe (--game-dir overrides). The ini is
+     * shared by every copy of the exe, so a folder stored there by another
+     * copy must not win. */
     const char *base = SDL_GetBasePath();
     if (base) SDL_snprintf(f.set.hw.game_dir, sizeof f.set.hw.game_dir, "%s", base);
-    sr_settings_load(&f.set, f.ini_path);
 
     /* Platform options come out of argv; the rest go to the game. */
     char **game_argv = calloc((size_t)argc + 1, sizeof *game_argv);

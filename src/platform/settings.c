@@ -179,7 +179,8 @@ int sr_settings_save(const struct sr_settings *s, const char *path)
             s->hw.audio_rate);
     fprintf(f, "[input]\nmouse = %d\nmouse_capture = %d\nmouse_speed = %g\njoystick = %d\n", s->hw.mouse,
             s->mouse_capture, s->mouse_speed, s->hw.joystick);
-    fprintf(f, "[game]\nspeed = %g\ngame_dir = %s\nsave_dir = %s\n", s->hw.speed, s->hw.game_dir, s->hw.save_dir);
+    /* game_dir is not stored: it is the exe's folder unless --game-dir says otherwise */
+    fprintf(f, "[game]\nspeed = %g\nsave_dir = %s\n", s->hw.speed, s->hw.save_dir);
     return fclose(f);
 }
 
