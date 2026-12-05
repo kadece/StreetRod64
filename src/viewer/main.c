@@ -7,7 +7,6 @@
  *
  * Keys: Left/Right image, PgUp/PgDn file, F11 or Alt+Enter full screen,
  *       R next full-screen resolution, S scaling mode, Esc quit. */
-#define SDL_MAIN_USE_CALLBACKS 0
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <stdio.h>

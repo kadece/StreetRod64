@@ -20,6 +20,20 @@ Etap 1 (formaty danych):
 
 Ekran tytułowy po dekodowaniu zgadza się z DOSBoxem co do piksela.
 
+Warstwa platformowa (wirtualny sprzęt PC dla przetłumaczonego kodu gry):
+
+- `srhw` – karty graficzne EGA/VGA, CGA, Tandy i Hercules (z pamięcią
+  planarną, zatrzaskami, przełączaniem stron), PIT i przerwanie zegarowe
+  niezależne od szybkości procesora, klawiatura (INT 9, INT 16h, getch),
+  PC speaker, AdLib (Nuked-OPL3), joystick, mysz, odczyt i zapis plików
+  z przekierowaniem zapisów do folderu użytkownika.
+- `srplat` – SDL3: okno i pełny ekran, wybór rozdzielczości, skalowanie
+  320x200 do monitora (4:3, całkowite, rozciągnięte), dźwięk, pady,
+  ustawienia w `streetrod64.ini`.
+- `hwdemo` – program testowy, który korzysta ze sprzętu tak jak gra.
+
+Opis: [docs/platform.md](docs/platform.md).
+
 ## Budowanie
 
 Wymagania: CMake 3.20+, kompilator C11 (MSVC 2022 albo GCC/Clang). SDL3 jest
@@ -40,11 +54,23 @@ przed `cmake`.
 srtool unpack C:\gry\SR1\SR.EXE SR1_unpacked.exe
 srtool export C:\gry\SR1\LIB2 obrazki
 srviewer C:\gry\SR1\LIB1 C:\gry\SR1\LIB2
+hwdemo --fullscreen --res 1920x1080 --scale 4:3
 ```
+
+Klawisze w grze i w `hwdemo`: Alt+Enter lub F11 – pełny ekran, Alt+R –
+następna rozdzielczość pełnoekranowa, Alt+S – skalowanie, Alt+F – filtr,
+Ctrl+F11 – zrzut ekranu, Ctrl+F12 – przechwycenie myszy. `--help` pokazuje
+wszystkie opcje.
 
 Klawisze w `srviewer`: strzałki lewo/prawo – obrazek, PgUp/PgDn – plik,
 F11 lub Alt+Enter – pełny ekran, R – następna rozdzielczość pełnoekranowa,
 S – skalowanie (4:3, całkowite, rozciągnięte), Esc – wyjście.
+
+## Licencje
+
+Emulator AdLib Nuked-OPL3 (`third_party/nuked-opl3`) jest na licencji
+LGPL 2.1+; czcionka 8x8 (`third_party/font8x8`) jest w domenie publicznej.
+Szczegóły w [docs/platform.md](docs/platform.md).
 
 ## Pliki gry
 
