@@ -1,0 +1,25 @@
+# Build output
+/build*/
+/out/
+CMakeUserPresets.json
+.vs/
+.vscode/
+
+# Original game files are copyrighted: never commit them, or anything
+# extracted or decompiled from them, while this repository is public.
+/game/
+*.EXE
+*.exe
+LIB1*
+LIB2*
+LIB3*
+HOT_DATA
+HALL_DAT
+SR2_*
+*.MUS
+*.SND
+*.COD
+*.FDL
+*.gzf
+*.gpr
+*.rep/
