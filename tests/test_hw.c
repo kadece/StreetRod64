@@ -168,6 +168,14 @@ static void test_ega_planar(void)
     hw_out8(0x3C0, 0x06);
     hw_video_render(frame, &w, &h);
     CHECK((frame[0] & 0xFFFFFF) == 0xAA5500);
+
+    /* INT 10h AX=1002h: all 16 registers + overscan from a buffer. */
+    uint8_t pal[17] = {0, 1, 2, 3, 4, 5, 6, 7, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x02, 0};
+    union hw_regs r;
+    r.x.ax = 0x1002;
+    hw_int86x(0x10, &r, &r, pal);
+    hw_video_render(frame, &w, &h);
+    CHECK((frame[0] & 0xFFFFFF) == 0x00AA00);
 }
 
 static void test_vga_dac(void)
@@ -288,6 +296,11 @@ static void test_text(void)
     r.h.ah = 0x0F;
     hw_int86(0x10, &r, &r);
     CHECK(r.h.al == 3 && r.h.ah == 80);
+    CHECK(hw_get_video_mode() == 3);
+    uint8_t msg[] = "ok$";
+    r.h.ah = 0x09;
+    hw_int86x(0x21, &r, &r, msg);
+    CHECK(vram_read(0xB8004) == 'o' && vram_read(0xB8006) == 'k');
     int w, h;
     hw_video_render(frame, &w, &h);
     CHECK(w == 640 && h == 200);

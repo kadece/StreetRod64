@@ -13,7 +13,10 @@ srhw  (plain C, no SDL)       video.c timer.c keyboard.c sound.c joystick.c mous
 srplat (frontend_sdl.c)       window, full screen, scaling, audio stream, gamepad, settings, main()
 ```
 
-The game links `srplat` and defines `int game_main(int argc, char **argv)`.
+The game links `srplat` (an OBJECT library, so `main`/`WinMain` are always
+linked in) and defines `int game_main(int argc, char **argv)`. Calls that
+pass a far pointer (INT 10h AX=1002h/1012h/1017h, INT 21h AH=09h) use
+`hw_int86x()` with a host pointer to that memory.
 `hwdemo` (tools/hwdemo.c) is a small program written the way the game is: it
 sets modes through INT 10h, draws through ports and video memory, installs a
 72.8 Hz timer handler, and plays the PC speaker and the AdLib.

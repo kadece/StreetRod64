@@ -3,7 +3,7 @@
 
 #include <time.h>
 
-static void int10(union hw_regs *r)
+static void int10(union hw_regs *r, uint8_t *buf)
 {
     switch (r->h.ah) {
     case 0x00: video_set_mode(r->h.al); break;
@@ -18,7 +18,7 @@ static void int10(union hw_regs *r)
         r->h.ah = (uint8_t)hw_mem_read8(0x44A);
         r->h.bh = 0;
         break;
-    case 0x10: video_int10_palette(r, NULL); break;
+    case 0x10: video_int10_palette(r, buf); break;
     case 0x12:
         if (r->h.bl == 0x10) { /* EGA information */
             enum hw_adapter a = g_cfg.adapter;
@@ -85,7 +85,7 @@ static void int1a(union hw_regs *r)
     }
 }
 
-static void int21(union hw_regs *r)
+static void int21(union hw_regs *r, uint8_t *buf)
 {
     time_t now = time(NULL);
     struct tm *tm = localtime(&now);
@@ -99,6 +99,11 @@ static void int21(union hw_regs *r)
     case 0x01: r->h.al = (uint8_t)hw_getch(); video_tty_putc(r->h.al); break;
     case 0x07: case 0x08: r->h.al = (uint8_t)hw_getch(); break;
     case 0x0B: r->h.al = hw_kbhit() ? 0xFF : 0x00; break;
+    case 0x09:
+        if (!buf) { r->x.cflag = 1; break; }
+        for (int i = 0; i < 65535 && buf[i] != '$'; i++) video_tty_putc(buf[i]);
+        r->h.al = '$';
+        break;
     case 0x2A:
         r->x.cx = (uint16_t)(tm->tm_year + 1900);
         r->h.dh = (uint8_t)(tm->tm_mon + 1);
@@ -122,14 +127,19 @@ static void int21(union hw_regs *r)
 
 int hw_int86(int intno, const union hw_regs *in, union hw_regs *out)
 {
+    return hw_int86x(intno, in, out, NULL);
+}
+
+int hw_int86x(int intno, const union hw_regs *in, union hw_regs *out, uint8_t *buf)
+{
     union hw_regs r = *in;
     r.x.cflag = 0;
     switch (intno) {
-    case 0x10: int10(&r); break;
+    case 0x10: int10(&r, buf); break;
     case 0x11: r.x.ax = (uint16_t)(hw_mem_read8(0x410) | hw_mem_read8(0x411) << 8); break;
     case 0x16: int16(&r); break;
     case 0x1A: int1a(&r); break;
-    case 0x21: int21(&r); break;
+    case 0x21: int21(&r, buf); break;
     case 0x33: {
         uint16_t m[4] = {r.x.ax, r.x.bx, r.x.cx, r.x.dx};
         hw_int33(m);

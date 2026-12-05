@@ -164,6 +164,12 @@ struct hw_sregs { uint16_t es, cs, ss, ds; };
  * 1Ah (ticks, RTC), 21h (02h, 06h-09h, 0Bh, 2Ah, 2Ch, 30h, 4Ch), 33h
  * (mouse). Returns out->x.ax. Unknown functions set cflag and log once. */
 int hw_int86(int intno, const union hw_regs *in, union hw_regs *out);
+/* The same for calls that pass a far pointer (ES:DX, ES:DI or DS:DX):
+ * buf points at that memory in the caller's address space. Used by INT 10h
+ * AX=1002h (17 palette registers), AX=1012h (DAC block, CX entries),
+ * AX=1017h (read DAC block into buf) and INT 21h AH=09h ('$'-terminated
+ * string). */
+int hw_int86x(int intno, const union hw_regs *in, union hw_regs *out, uint8_t *buf);
 
 /* ---------------------------------------------------------------- files */
 

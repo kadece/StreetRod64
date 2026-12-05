@@ -221,6 +221,9 @@ void video_set_mode(uint8_t mode)
 
 uint8_t video_get_mode(void) { return v.disp == DISP_HERC_GFX ? 0x07 : v.mode; }
 
+void hw_set_video_mode(uint8_t mode) { video_set_mode(mode); }
+uint8_t hw_get_video_mode(void) { return video_get_mode(); }
+
 void video_set_cursor(uint8_t row, uint8_t col) { v.cur_row = row; v.cur_col = col; }
 void video_get_cursor(uint8_t *row, uint8_t *col) { *row = v.cur_row; *col = v.cur_col; }
 
@@ -537,10 +540,18 @@ void video_int10_palette(union hw_regs *r, uint8_t *table)
         v.dac[r->x.bx & 0xFF][1] = r->h.ch & 0x3F;
         v.dac[r->x.bx & 0xFF][2] = r->h.cl & 0x3F;
         break;
+    case 0x09: /* read all palette registers + overscan */
+        if (table) { memcpy(table, v.attr, 16); table[16] = v.attr[0x11]; }
+        break;
     case 0x12:
         if (table)
             for (unsigned i = 0; i < r->x.cx && r->x.bx + i < 256; i++)
                 for (int k = 0; k < 3; k++) v.dac[r->x.bx + i][k] = table[i * 3 + k] & 0x3F;
+        break;
+    case 0x17:
+        if (table)
+            for (unsigned i = 0; i < r->x.cx && r->x.bx + i < 256; i++)
+                for (int k = 0; k < 3; k++) table[i * 3 + k] = v.dac[r->x.bx + i][k];
         break;
     case 0x15:
         r->h.dh = v.dac[r->x.bx & 0xFF][0];

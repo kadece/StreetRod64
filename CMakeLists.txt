@@ -92,7 +92,9 @@ endif()
 
 if(SR_BUILD_PLATFORM)
   # The game links srplat and defines game_main(); srplat owns main().
-  add_library(srplat STATIC src/platform/frontend_sdl.c)
+  # An OBJECT library, so main()/WinMain always end up in the executable
+  # (from a static archive nothing would pull them in).
+  add_library(srplat OBJECT src/platform/frontend_sdl.c)
   target_link_libraries(srplat PUBLIC srhw ${SR_SDL_TARGET})
   add_executable(hwdemo WIN32 tools/hwdemo.c)
   target_link_libraries(hwdemo PRIVATE srplat)
