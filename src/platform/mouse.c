@@ -10,7 +10,8 @@ static struct {
     int x, y;               /* driver coordinates */
     int visible;            /* show/hide counter: shown when 0 */
     int minx, maxx, miny, maxy;
-    int last_mx, last_my;   /* for mickey counts */
+    double mick_x, mick_y;  /* motion counters for AX=0Bh */
+    double rel_x, rel_y;    /* sub-pixel remainder of relative motion */
     int presses[3], releases[3];
     int prev_buttons;
 } m;
@@ -37,19 +38,44 @@ void mouse_init(void)
 
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
-void hw_input_mouse(double fx, double fy, int buttons)
+static void set_buttons(int buttons)
 {
-    int w, h;
-    space(&w, &h);
-    m.fx = fx; m.fy = fy;
-    m.x = clampi((int)(fx * w), m.minx, m.maxx);
-    m.y = clampi((int)(fy * h), m.miny, m.maxy);
     for (int b = 0; b < 3; b++) {
         int was = (m.prev_buttons >> b) & 1, is = (buttons >> b) & 1;
         if (is && !was) m.presses[b]++;
         if (!is && was) m.releases[b]++;
     }
     m.prev_buttons = m.buttons = buttons;
+}
+
+void hw_input_mouse(double fx, double fy, int buttons)
+{
+    int w, h;
+    space(&w, &h);
+    int nx = clampi((int)(fx * w), m.minx, m.maxx), ny = clampi((int)(fy * h), m.miny, m.maxy);
+    m.mick_x += nx - m.x;
+    m.mick_y += (ny - m.y) * 2.0;
+    m.fx = fx; m.fy = fy;
+    m.x = nx;
+    m.y = ny;
+    set_buttons(buttons);
+}
+
+void hw_input_mouse_rel(double dx, double dy, int buttons)
+{
+    int w, h;
+    space(&w, &h);
+    /* Mickeys follow the hand even when the position is at a limit. */
+    m.mick_x += dx * w;
+    m.mick_y += dy * h * 2.0;
+    m.rel_x += dx * w;
+    m.rel_y += dy * h;
+    int ix = (int)m.rel_x, iy = (int)m.rel_y;
+    m.rel_x -= ix;
+    m.rel_y -= iy;
+    m.x = clampi(m.x + ix, m.minx, m.maxx);
+    m.y = clampi(m.y + iy, m.miny, m.maxy);
+    set_buttons(buttons);
 }
 
 void hw_int33(uint16_t r[4])
@@ -75,10 +101,11 @@ void hw_int33(uint16_t r[4])
     case 0x07: m.minx = r[2] < r[3] ? r[2] : r[3]; m.maxx = r[2] < r[3] ? r[3] : r[2]; break;
     case 0x08: m.miny = r[2] < r[3] ? r[2] : r[3]; m.maxy = r[2] < r[3] ? r[3] : r[2]; break;
     case 0x0B: {
-        int dx = m.x - m.last_mx, dy = m.y - m.last_my;
-        m.last_mx = m.x; m.last_my = m.y;
-        r[2] = (uint16_t)(int16_t)(dx * 2);
-        r[3] = (uint16_t)(int16_t)(dy * 2);
+        int dx = (int)m.mick_x, dy = (int)m.mick_y;
+        m.mick_x -= dx;
+        m.mick_y -= dy;
+        r[2] = (uint16_t)(int16_t)dx;
+        r[3] = (uint16_t)(int16_t)dy;
         break;
     }
     case 0x0F: break; /* mickey ratio: ignored */

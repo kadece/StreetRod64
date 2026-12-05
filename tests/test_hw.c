@@ -483,6 +483,25 @@ static void test_mouse(void)
     r[0] = 3;
     hw_int33(r);
     CHECK(r[1] == 1 && r[2] == 320 && r[3] == 50);
+    r[0] = 0x0B;
+    hw_int33(r); /* clear the counters */
+    /* Relative: one game pixel right = 2 mickeys; keeps counting at the
+     * right edge while the position stops. */
+    hw_input_mouse_rel(1.0 / 320, 0, 0);
+    r[0] = 0x0B;
+    hw_int33(r);
+    CHECK((int16_t)r[2] == 2 && r[3] == 0);
+    hw_input_mouse_rel(2.0, 0.5, 0);
+    r[0] = 0x0B;
+    hw_int33(r);
+    CHECK((int16_t)r[2] == 1280 && (int16_t)r[3] == 200);
+    r[0] = 3;
+    hw_int33(r);
+    CHECK(r[2] == 639 && r[3] == 150);
+    hw_input_mouse_rel(0.1, 0, 0);
+    r[0] = 0x0B;
+    hw_int33(r);
+    CHECK((int16_t)r[2] == 64);
 }
 
 /* ------------------------------------------------------------- sound */

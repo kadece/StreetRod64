@@ -77,7 +77,10 @@ original game files are never changed or deleted.
 on Windows), written on exit; command-line options override it. `--help`
 lists them. Keys: Alt+Enter or F11 full screen, Alt+R next full-screen
 resolution, Alt+S scaling (4:3, integer, stretch), Alt+F filter (sharp,
-nearest, linear), Ctrl+F11 screenshot, Ctrl+F12 grab the mouse.
+nearest, linear), Ctrl+F11 screenshot, Ctrl+F12 capture/release the mouse.
+The mouse is captured while the window has focus: relative motion feeds the
+INT 33h motion counters (AX=0Bh) at about 1 game pixel per host pixel
+(`mouse_speed`), so it never stops at a window edge.
 
 ## Third-party code
 

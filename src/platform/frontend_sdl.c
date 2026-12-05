@@ -6,7 +6,8 @@
  *   Alt+R            next full-screen resolution (desktop, then each mode)
  *   Alt+S            scaling: 4:3, integer, stretch
  *   Alt+F            filter: sharp, nearest, linear
- *   Ctrl+F12         grab/release the mouse
+ *   Ctrl+F12         capture/release the mouse (captured by default while the
+ *                    window has focus: relative motion for INT 33h AX=0Bh)
  *   Ctrl+F11         screenshot (BMP) into the save folder
  * Settings are kept in streetrod64.ini in the user's folder.
  *
@@ -259,7 +260,10 @@ static int hotkey(const SDL_KeyboardEvent *k)
         return 1;
     }
     if (ctrl && k->scancode == SDL_SCANCODE_F12) {
-        if (!k->repeat) SDL_SetWindowRelativeMouseMode(f.win, !SDL_GetWindowRelativeMouseMode(f.win));
+        if (!k->repeat) {
+            f.set.mouse_capture = !SDL_GetWindowRelativeMouseMode(f.win);
+            SDL_SetWindowRelativeMouseMode(f.win, f.set.mouse_capture != 0);
+        }
         return 1;
     }
     return 0;
@@ -364,15 +368,32 @@ static void host_pump(void)
         case SDL_EVENT_MOUSE_BUTTON_UP: {
             float mx, my;
             SDL_MouseButtonFlags b = SDL_GetMouseState(&mx, &my);
+            int buttons = ((b & SDL_BUTTON_LMASK) ? 1 : 0) | ((b & SDL_BUTTON_RMASK) ? 2 : 0) |
+                          ((b & SDL_BUTTON_MMASK) ? 4 : 0);
+            if (SDL_GetWindowRelativeMouseMode(f.win)) {
+                /* Captured: 1 host pixel moves about 1 game pixel (times
+                 * mouse_speed), and the motion never stops at a window edge. */
+                double dx = 0, dy = 0;
+                if (e.type == SDL_EVENT_MOUSE_MOTION && f.frame_w > 0 && f.frame_h > 0) {
+                    dx = e.motion.xrel * f.set.mouse_speed / f.frame_w;
+                    dy = e.motion.yrel * f.set.mouse_speed / f.frame_h;
+                }
+                hw_input_mouse_rel(dx, dy, buttons);
+                break;
+            }
             float px = mx, py = my;
             SDL_RenderCoordinatesFromWindow(f.ren, mx, my, &px, &py);
             double fx = f.dst.w > 0 ? (px - f.dst.x) / f.dst.w : 0;
             double fy = f.dst.h > 0 ? (py - f.dst.y) / f.dst.h : 0;
-            int buttons = ((b & SDL_BUTTON_LMASK) ? 1 : 0) | ((b & SDL_BUTTON_RMASK) ? 2 : 0) |
-                          ((b & SDL_BUTTON_MMASK) ? 4 : 0);
             hw_input_mouse(fx < 0 ? 0 : fx > 1 ? 1 : fx, fy < 0 ? 0 : fy > 1 ? 1 : fy, buttons);
             break;
         }
+        case SDL_EVENT_WINDOW_FOCUS_GAINED:
+            if (f.set.hw.mouse && f.set.mouse_capture) SDL_SetWindowRelativeMouseMode(f.win, true);
+            break;
+        case SDL_EVENT_WINDOW_FOCUS_LOST:
+            SDL_SetWindowRelativeMouseMode(f.win, false);
+            break;
         case SDL_EVENT_GAMEPAD_ADDED:
         case SDL_EVENT_JOYSTICK_ADDED:
             open_pad(e.jdevice.which);
@@ -500,6 +521,7 @@ int main(int argc, char **argv)
     apply_fullscreen();
     update_title();
     SDL_HideCursor();
+    if (f.set.hw.mouse && f.set.mouse_capture) SDL_SetWindowRelativeMouseMode(f.win, true);
 
     if (f.set.hw.sound != HW_SOUND_NONE) {
         SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, f.set.hw.audio_rate};

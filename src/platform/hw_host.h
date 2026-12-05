@@ -60,6 +60,10 @@ void hw_input_key(uint16_t xt_code, int down);
 /* Mouse: position as a fraction of the visible frame (0..1), buttons bit
  * 0 left, 1 right, 2 middle. */
 void hw_input_mouse(double fx, double fy, int buttons);
+/* Relative motion (mouse captured): dx, dy as fractions of the visible
+ * frame. Moves the driver position and adds mickeys at the driver's default
+ * ratio (8 mickeys per 8 virtual pixels across, 16 per 8 down). */
+void hw_input_mouse_rel(double dx, double dy, int buttons);
 /* Joystick A: axes -1..1, buttons bit 0/1. present = a device is attached. */
 void hw_input_joystick(int present, double x, double y, int buttons);
 

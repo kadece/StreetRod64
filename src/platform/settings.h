@@ -18,6 +18,8 @@ struct sr_settings {
     enum sr_scale scale;
     enum sr_filter filter;
     int vsync;
+    int mouse_capture;     /* relative mouse while the window has focus */
+    double mouse_speed;    /* captured: game pixels per host pixel */
     int list_modes;        /* --list-modes: print and exit */
     char title[64];
     int file_version;      /* settings_version read from the ini (0 = none) */

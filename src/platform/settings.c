@@ -24,6 +24,8 @@ void sr_settings_defaults(struct sr_settings *s)
     s->win_h = 720;
     s->scale = SR_SCALE_ASPECT;
     s->filter = SR_FILTER_SHARP;
+    s->mouse_capture = 1;
+    s->mouse_speed = 1.0;
     s->vsync = 0; /* a blocking present would stall the game thread */
     strcpy(s->title, "StreetRod64");
 }
@@ -103,6 +105,13 @@ int sr_settings_set(struct sr_settings *s, const char *key, const char *v)
         return 0;
     }
     if (!strcasecmp(key, "mouse")) return parse_bool(v, &s->hw.mouse);
+    if (!strcasecmp(key, "mouse_capture")) return parse_bool(v, &s->mouse_capture);
+    if (!strcasecmp(key, "mouse_speed")) {
+        double d = atof(v);
+        if (d < 0.1 || d > 10) return -1;
+        s->mouse_speed = d;
+        return 0;
+    }
     if (!strcasecmp(key, "joystick")) return parse_bool(v, &s->hw.joystick);
     if (!strcasecmp(key, "mono_color")) {
         if (!strcasecmp(v, "white")) s->hw.mono_color = 0xE8E8E8;
@@ -168,7 +177,8 @@ int sr_settings_save(const struct sr_settings *s, const char *path)
     fprintf(f, "adapter = %s\nmono_color = %06X\n", adapter_names[s->hw.adapter], s->hw.mono_color);
     fprintf(f, "[sound]\nsound = %s\nvolume = %d\naudio_rate = %d\n", sound_names[s->hw.sound], s->hw.volume,
             s->hw.audio_rate);
-    fprintf(f, "[input]\nmouse = %d\njoystick = %d\n", s->hw.mouse, s->hw.joystick);
+    fprintf(f, "[input]\nmouse = %d\nmouse_capture = %d\nmouse_speed = %g\njoystick = %d\n", s->hw.mouse,
+            s->mouse_capture, s->mouse_speed, s->hw.joystick);
     fprintf(f, "[game]\nspeed = %g\ngame_dir = %s\nsave_dir = %s\n", s->hw.speed, s->hw.game_dir, s->hw.save_dir);
     return fclose(f);
 }
@@ -180,7 +190,7 @@ int sr_settings_option(struct sr_settings *s, int argc, char **argv)
         {"--filter", "filter"}, {"--adapter", "adapter"}, {"--graphics", "adapter"},
         {"--sound", "sound"}, {"--volume", "volume"}, {"--speed", "speed"},
         {"--game-dir", "game_dir"}, {"--save-dir", "save_dir"}, {"--mono-color", "mono_color"},
-        {"--audio-rate", "audio_rate"},
+        {"--audio-rate", "audio_rate"}, {"--mouse-speed", "mouse_speed"},
     };
     const char *a = argv[0];
     if (strncmp(a, "--", 2) != 0) return 0;
@@ -225,11 +235,11 @@ void sr_settings_usage(FILE *out)
             "  --mono-color white|green|amber|RRGGBB      Hercules monitor colour\n"
             "  --sound adlib|speaker|none   sound hardware (adlib includes the speaker)\n"
             "  --volume 0-100  --audio-rate HZ\n"
-            "  --mouse | --no-mouse  --no-joystick\n"
+            "  --mouse | --no-mouse  --no-joystick  --mouse-speed F (default 1)\n"
             "  --speed FACTOR               game speed, 1 = original\n"
             "  --game-dir DIR               folder with the original game files\n"
             "  --save-dir DIR               folder for saved games\n"
             "  --list-modes                 print full-screen resolutions and exit\n"
             "Keys: Alt+Enter/F11 full screen, Alt+R resolution, Alt+S scaling,\n"
-            "      Alt+F filter, Ctrl+F12 grab mouse.\n");
+            "      Alt+F filter, Ctrl+F11 screenshot, Ctrl+F12 capture/release mouse.\n");
 }
