@@ -91,7 +91,7 @@ static void load_image(viewer *v)
             for (int x = 0; x < w; x++) {
                 uint8_t c = idx[y * e->width + x];
                 memcpy(&v->rgb[((oy + y) * SCREEN_W + ox + x) * 3],
-                       cga ? sr_palette_cga[c & 3] : sr_palette_ega[c & 15], 3);
+                       cga ? sr_palette_cga[c & 3] : sr_palette_ega[sr_image_palette_map[c & 15]], 3);
             }
     } else {
         SDL_Log("image %d: %s", v->image, err ? err : "out of memory");

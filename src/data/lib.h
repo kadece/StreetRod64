@@ -63,4 +63,8 @@ void sr_image_to_indexed(const sr_lib_entry *e, const uint8_t *unpacked, uint8_t
 extern const uint8_t sr_palette_ega[16][3];
 extern const uint8_t sr_palette_cga[4][3];
 
+/* Maps an image colour index (0-15) to an EGA colour (index into
+ * sr_palette_ega). The game programs the EGA palette this way. */
+extern const uint8_t sr_image_palette_map[16];
+
 #endif

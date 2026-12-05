@@ -14,6 +14,10 @@ const uint8_t sr_palette_ega[16][3] = {
     {170, 0, 0},     {170, 0, 170},   {170, 85, 0},    {170, 170, 170},
     {85, 85, 85},    {85, 85, 255},   {85, 255, 85},   {85, 255, 255},
     {255, 85, 85},   {255, 85, 255},  {255, 255, 85},  {255, 255, 255}};
+/* Image colour index -> EGA colour, from SR1's data segment (file offset
+ * 0x411A0 of the unpacked SR.EXE). Matches the DOSBox title screen exactly. */
+const uint8_t sr_image_palette_map[16] = {0, 0, 8, 7, 15, 7, 9, 11, 3, 2, 4, 12, 5, 10, 6, 14};
+
 const uint8_t sr_palette_cga[4][3] = {
     {0, 0, 0}, {85, 255, 255}, {255, 85, 255}, {255, 255, 255}};
 
@@ -76,8 +80,10 @@ int sr_lib_unpack(const sr_lib *lib, unsigned index, uint8_t *out, const char **
     uint8_t slot[256] = {0};
     for (int k = 0; k < 16; k++) slot[e->dict[k]] = (uint8_t)(k + 1);
 
-    /* The game's streams decode to unpacked_size + 1 bytes; the extra byte is
-     * dropped, as the game only blits unpacked_size bytes. */
+    /* Every stream decodes to unpacked_size + 1 bytes. The first output byte
+     * is not part of the image (checked against a DOSBox screenshot: keeping
+     * it shifts the picture 8 pixels), so it is skipped. */
+    int skip = 1;
     while (i < n) {
         uint8_t b = src[i++];
         size_t run;
@@ -93,6 +99,7 @@ int sr_lib_unpack(const sr_lib *lib, unsigned index, uint8_t *out, const char **
             run = 1;
             v = b;
         }
+        while (run && skip) { run--; skip = 0; }
         while (run-- && o < cap) out[o++] = v;
     }
     if (o < cap) { if (err) *err = "packed stream ended early"; return -1; }

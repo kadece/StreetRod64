@@ -18,7 +18,7 @@ Etap 1 (formaty danych):
   pełnoekranowej i trzy tryby skalowania. To pierwszy kawałek warstwy
   platformowej gry.
 
-Kolory obrazków nie są jeszcze właściwe (szczegóły w `docs/formats.md`).
+Ekran tytułowy po dekodowaniu zgadza się z DOSBoxem co do piksela.
 
 ## Budowanie
 

@@ -57,8 +57,9 @@ count: 1 1 2 3 4 2 3 5 6 6 4 7 7 5 8 8
 value: 00 FF 00 00 00 FF FF 00 FF 00 FF FF 00 FF FF 00
 ```
 
-Every stream decodes to exactly one byte more than `unpacked_size`; the extra
-byte is dropped. Flag 2 streams hold one plane (`unpacked_size/4` bytes).
+Every stream decodes to exactly one byte more than `unpacked_size`; the first
+byte is not part of the image and is skipped (keeping it shifts the picture
+8 pixels). Flag 2 streams hold one plane (`unpacked_size/4` bytes).
 
 Pixel layout: EGA images are 4 consecutive bit planes, each `width/8 x height`
 bytes, most significant bit = leftmost pixel. CGA images are packed 2 bits per
@@ -68,12 +69,11 @@ All 9 + 268 (SR1 LIB1, LIB2), 4 (LIB1C) and 273 (SE LIB2C) images unpack.
 
 ### Open questions
 
-- **Colours.** With the default EGA palette and plane 0 = blue the shapes are
-  right but the colours are wrong (the dashboard comes out magenta and
-  green). The game does not call the BIOS to change the palette, so it
-  probably remaps colours or planes when it blits. To be settled from the
-  decompiled blitter (map mask writes near file offset 0x1575A of the unpacked image) and a DOSBox
-  screenshot to compare against.
+- **Colours.** Solved: images use colour indices that the game maps to EGA
+  colours through a table at file offset 0x411A0 of the unpacked SR1 image:
+  `0 0 8 7 15 7 9 11 3 2 4 12 5 10 6 14`. With it the decoded title screen
+  matches a DOSBox screenshot pixel for pixel. A second table at 0x411C2
+  (`9 1 8 0 15 7 11 3 14 2 4 12 13 10 6 14`) is not explained yet.
 - What flag 1 means for transparency, and how flag 2 masks are used.
 
 ## Street Rod 2

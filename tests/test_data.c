@@ -23,11 +23,11 @@ static void test_lib_synthetic(void)
     f[10] = 0x43;                  /* dict[1] = 0x43 -> 1 x 0xFF (slot 1) */
     f[24 + 7] = 0;                 /* dict[15] stays 0: ignored, 0x00 is an RLE escape */
     const uint8_t stream[] = {
+        0x55,             /* leading byte the game also produces; skipped */
         0xff, 3,          /* plane 0: 4 x FF */
         0x00, 2, 0x81,    /* plane 1: 3 x 00, 81 */
         0x42, 0x43, 0x18, 0x24, /* plane 2: 00 FF 18 24 */
-        0x00, 3,          /* plane 3: 4 x 00 */
-        0x00, 0           /* extra byte the game also produces; dropped */
+        0x00, 3           /* plane 3: 4 x 00 */
     };
     uint8_t file[2 + 30 + sizeof stream];
     memcpy(file, f, 32);

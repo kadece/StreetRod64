@@ -73,7 +73,7 @@ static int cmd_lib(const char *path, const char *outdir)
         } else {
             sr_image_to_indexed(e, raw, idx);
             for (size_t p = 0; p < (size_t)e->width * e->height; p++)
-                memcpy(rgb + p * 3, cga ? sr_palette_cga[idx[p] & 3] : sr_palette_ega[idx[p]], 3);
+                memcpy(rgb + p * 3, cga ? sr_palette_cga[idx[p] & 3] : sr_palette_ega[sr_image_palette_map[idx[p] & 15]], 3);
             char name[1024];
             snprintf(name, sizeof name, "%s/%03u.png", outdir, i);
             if (sr_png_write_rgb(name, e->width, e->height, rgb)) {
