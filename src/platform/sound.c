@@ -45,6 +45,7 @@ static struct {
     uint8_t timer_val[2];
     uint8_t timer_ctl;
     double timer_expire[2];   /* virtual us, 0 = stopped */
+    double io_us;             /* time spent in status reads (see opl_now) */
 #ifdef SR_WITH_OPL
     opl3_chip opl;
 #endif
@@ -90,12 +91,18 @@ void sound_speaker_changed(void)
 
 /* --------------------------------------------------------------- AdLib */
 
+/* A read of the OPL status port takes about a microsecond on an ISA bus,
+ * and detection code times the OPL timers by counting reads ("read the
+ * status 200 times, timer 1 must have run out by then"). Recompiled code
+ * reads far faster, so every read moves the OPL's clock on by 1 us. */
+static double opl_now(void) { return (double)hw_now_us() + s.io_us; }
+
 void sound_adlib_out(uint16_t port, uint8_t v)
 {
     if (!s.adlib) return;
     if (port == 0x388) { s.adlib_index = v; return; }
     uint8_t r = s.adlib_index;
-    double now = (double)hw_now_us();
+    double now = opl_now();
     if (r == 0x02) s.timer_val[0] = v;
     else if (r == 0x03) s.timer_val[1] = v;
     else if (r == 0x04) {
@@ -109,6 +116,7 @@ void sound_adlib_out(uint16_t port, uint8_t v)
         s.timer_expire[1] = (v & 2) ? now + (256 - s.timer_val[1]) * 320.0 : 0;
         return;
     }
+    if (r >= 0xB0 && r <= 0xB8 && (v & 0x20)) hw_log(1, "adlib: first note played");
     push_event(EV_OPL, r, v);
 }
 
@@ -116,7 +124,8 @@ uint8_t sound_adlib_in(uint16_t port)
 {
     if (!s.adlib) return 0xFF;
     if (port != 0x388) return 0xFF;
-    double now = (double)hw_now_us();
+    s.io_us += 1.0;
+    double now = opl_now();
     uint8_t st = 0;
     if (s.timer_expire[0] && now >= s.timer_expire[0] && !(s.timer_ctl & 0x40)) st |= 0x40;
     if (s.timer_expire[1] && now >= s.timer_expire[1] && !(s.timer_ctl & 0x20)) st |= 0x20;
