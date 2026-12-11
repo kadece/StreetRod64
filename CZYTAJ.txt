@@ -1,0 +1,36 @@
+Street Rod 64 - port Street Rod, Street Rod SE i Street Rod 2 na Windows 64-bit
+https://kadece.github.io/StreetRod64/
+
+Paczka zawiera sam program. Pliki gier nie są jej częścią: potrzebna jest
+własna kopia przynajmniej jednej gry w wersji dla DOS-a.
+
+Instalacja
+1. Rozpakuj paczkę do nowego folderu, np. C:\Gry\StreetRod64.
+2. Skopiuj pliki gier do podfolderów obok StreetRod.exe:
+     SR1\    Street Rod       (SR.EXE, LIB1, LIB2 ...)
+     SRSE\   Street Rod SE    (SRSE.EXE, LIB1, LIB2, LIB2C ...)
+     SR2\    Street Rod 2     (SR.EXE, SR2_DATA, LIB1, LIB2, LIB3 ...)
+   Wystarczy jedna gra.
+3. Uruchom StreetRod.exe i wybierz grę. Jeśli Windows pokaże ostrzeżenie
+   "System Windows ochronił ten komputer", wybierz "Więcej informacji",
+   potem "Uruchom mimo to". Program nie jest podpisany cyfrowo.
+
+Ustawienia, zapisy gier i dziennik streetrod64.log są w folderze
+%APPDATA%\StreetRod64\StreetRod64. Pliki gier zostają nietknięte.
+
+Klawisze: Alt+Enter lub F11 pełny ekran, Alt+R rozdzielczość, Alt+S
+skalowanie, Alt+F filtr, Ctrl+F11 zrzut ekranu, Ctrl+F12 mysz.
+StreetRod.exe --help pokazuje parametry wiersza poleceń.
+
+Licencje
+Program zawiera emulator Nuked-OPL3 (LGPL 2.1 lub nowsza, licenses/),
+którego kod źródłowy jest w https://github.com/kadece/StreetRod64
+(third_party/nuked-opl3), oraz bibliotekę SDL3 (licencja zlib).
+Street Rod i Street Rod 2: California Dreams / Logical Design Works.
+Projekt hobbystyczny, niezwiązany z autorami ani wydawcą gier.
+
+---
+Street Rod 64 - Street Rod, Street Rod SE and Street Rod 2 for 64-bit Windows.
+The game files are not included: you need your own copy of the DOS games.
+Unzip into a new folder, copy the games into SR1, SRSE and SR2 next to
+StreetRod.exe and run it.

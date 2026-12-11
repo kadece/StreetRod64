@@ -1,0 +1,3 @@
+Build 2026-12-11
+StreetRod64 (silnik) 0cf923d, SR64-Game 8807b4d
+StreetRod.exe SHA-256 1e3d27b53aab4af2701f4b64b127e31e9446769f5bcc446ad9dae08e0a397a34
