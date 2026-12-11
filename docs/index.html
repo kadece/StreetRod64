@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Street Rod 64 – port na Windows 64-bit</title>
+<meta name="description" content="Street Rod (1989), Street Rod SE i Street Rod 2 (1991), klasyczne gry o hot rodach z lat 60., przeniesione na współczesny Windows 64-bit bez emulatora.">
+<style>
+  :root {
+    --bg: #131217;
+    --panel: #1e1c24;
+    --chrome: #3b3846;
+    --line: #4a4558;
+    --text: #eeeae3;
+    --muted: #aaa4b4;
+    --red: #e2394d;
+    --yellow: #f6d34a;
+    --yellow-2: #ffe27a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 Georgia, "Times New Roman", serif;
+  }
+  a { color: var(--yellow-2); }
+  a:hover { color: #fff; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+  header.hero {
+    background:
+      linear-gradient(180deg, rgba(19,18,23,.55), rgba(19,18,23,1)),
+      repeating-conic-gradient(#2a2733 0 25%, #1a1820 0 50%) 0 0 / 48px 48px;
+    border-bottom: 4px solid var(--red);
+    padding: 56px 0 40px;
+  }
+  .hero h1 {
+    font-size: clamp(42px, 8vw, 76px);
+    margin: 0;
+    letter-spacing: .04em;
+    color: var(--yellow);
+    font-style: italic;
+    text-shadow: 0 3px 0 #000, 3px 5px 0 var(--red), 0 0 24px rgba(246,211,74,.25);
+  }
+  .hero p.lead { font-size: 20px; max-width: 660px; color: var(--text); margin: 14px 0 24px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-block;
+    padding: 11px 20px;
+    border: 2px solid var(--red);
+    border-radius: 3px;
+    text-decoration: none;
+    font-weight: bold;
+    color: #fff;
+    background: var(--red);
+  }
+  .btn.ghost { background: transparent; color: var(--yellow-2); border-color: var(--yellow); }
+  .btn:hover { background: var(--yellow-2); border-color: var(--yellow-2); color: #131217; }
+  .note { color: var(--muted); font-size: 15px; margin-top: 12px; }
+
+  section { padding: 36px 0 8px; }
+  h2 {
+    font-size: 28px;
+    color: var(--yellow);
+    margin: 0 0 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  h3 { color: var(--yellow-2); margin: 22px 0 6px; font-size: 19px; }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 8px; }
+  figure img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+  figcaption { font-size: 14px; color: var(--muted); padding: 6px 2px 0; }
+
+  ul.features { padding-left: 20px; }
+  ul.features li { margin: 6px 0; }
+  ul.features b { color: var(--yellow-2); }
+
+  .box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--red);
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+  ol.steps li { margin: 8px 0; }
+  code, kbd {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 15px;
+    background: #0c0b0f;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1px 5px;
+    color: #f8e7a8;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--yellow-2); font-weight: normal; }
+  pre { background: #0c0b0f; border: 1px solid var(--line); padding: 12px 14px; overflow-x: auto; }
+  pre code { border: 0; padding: 0; background: none; }
+  footer { border-top: 4px solid var(--red); margin-top: 40px; padding: 22px 0 40px; color: var(--muted); font-size: 15px; }
+  .en { background: #17161c; border: 1px solid var(--line); padding: 14px 18px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Street Rod 64</h1>
+    <p class="lead"><i>Street Rod</i> (1989), <i>Street Rod SE</i> i <i>Street Rod 2</i> (1991): kupujesz stare auto z gazety, składasz je w garażu i ścigasz się po mieście lat 60. Teraz na współczesnym <b>Windows 64-bit</b>, bez DOSBoksa, w jednym programie z wyborem gry.</p>
+    <div class="buttons">
+      <a class="btn" href="https://github.com/kadece/StreetRod64">Kod silnika na GitHubie</a>
+      <a class="btn ghost" href="#jak-to-dziala">Jak to działa</a>
+    </div>
+    <p class="note">Gotowej wersji do pobrania jeszcze tu nie ma. Do gry potrzebna będzie własna kopia oryginalnych gier dla DOS-a. Opis niżej.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <div class="gallery">
+    <figure style="grid-column: 1 / -1"><img src="img/jazda.png" alt="Jazda: widok zza kierownicy, deska rozdzielcza z obrotomierzem i prędkościomierzem, droga i miasto w oddali" loading="lazy"><figcaption>Street Rod: przejażdżka po mieście, z deską rozdzielczą jak w oryginale (VGA).</figcaption></figure>
+    <figure><img src="img/wybor-gry.png" alt="Ekran wyboru gry w stylu DOS: Street Rod, Street Rod SE, Street Rod 2" loading="lazy"><figcaption>Jeden program, trzy gry: wybór na starcie.</figcaption></figure>
+    <figure><img src="img/szafa-grajaca.png" alt="Szafa grająca: wybór grafiki (CGA, EGA, VGA, Hercules, Tandy) i dźwięku" loading="lazy"><figcaption>Szafa grająca: tryb graficzny i dźwięk do wyboru, jak w oryginale.</figcaption></figure>
+    <figure><img src="img/opcje-portu.png" alt="Strona opcji szafy grającej: ekran, skalowanie, mysz" loading="lazy"><figcaption>Opcje portu w tej samej szafie: okno lub pełny ekran, skalowanie, mysz.</figcaption></figure>
+    <figure><img src="img/sr1-tytul.png" alt="Ekran tytułowy Street Rod: para w czerwonym kabriolecie" loading="lazy"><figcaption>Ekran tytułowy Street Rod, co do piksela jak w DOS-ie.</figcaption></figure>
+    <figure><img src="img/gazeta.png" alt="Gazeta Los Angeles News z ogłoszeniami: części i używane auta" loading="lazy"><figcaption>Gazeta z 1963 roku: ogłoszenia z częściami i używanymi autami.</figcaption></figure>
+    <figure><img src="img/garaz.png" alt="Garaż z narzędziami, warsztatem i podnośnikiem" loading="lazy"><figcaption>Garaż: tu auto się rozbiera, naprawia i tuninguje.</figcaption></figure>
+    <figure><img src="img/prawo-jazdy.png" alt="Kalifornijskie prawo jazdy: wpisanie imienia lub wczytanie gry" loading="lazy"><figcaption>Prawo jazdy: nowa gra albo wczytanie zapisu.</figcaption></figure>
+    <figure><img src="img/sr2-tytul.png" alt="Ekran tytułowy Street Rod II" loading="lazy"><figcaption>Street Rod 2, z muzyką AdLib.</figcaption></figure>
+  </div>
+</section>
+
+<section id="o-projekcie">
+  <h2>O projekcie</h2>
+  <p><i>Street Rod</i> to gra studia California Dreams (Logical Design Works) z 1989 roku. Akcja dzieje się w Kalifornii w 1963 roku: kupujesz z ogłoszenia starego grata, w garażu wymieniasz silnik, gaźnik i opony, a potem ścigasz się z rywalami o pieniądze i o ich auta. <i>Street Rod 2</i> (1991) to kontynuacja z nowymi autami i muzyką AdLib. <i>Street Rod SE</i> (2014) to fanowskie wydanie pierwszej części.</p>
+  <p>Gry powstały dla DOS-a, więc dziś działają tylko w emulatorze. Ten projekt przenosi je na Windows 64-bit bez emulatora: kod oryginalnych programów został przetłumaczony maszynowo z 16-bitowego kodu x86 na C i skompilowany na nowo. Logika gry jest oryginalna. Wymieniona została warstwa, która rozmawiała ze sprzętem z lat 80.: karty graficzne, zegar, klawiatura, mysz, joystick, PC speaker i AdLib.</p>
+</section>
+
+<section id="nowosci">
+  <h2>Co daje port</h2>
+  <ul class="features">
+    <li><b>Trzy gry w jednym programie.</b> <code>StreetRod.exe</code> sam znajduje gry w podfolderach i pokazuje ekran wyboru. Jeśli jest tylko jedna, uruchamia ją od razu.</li>
+    <li><b>Wszystkie tryby graficzne oryginału:</b> CGA, EGA, VGA, Hercules i Tandy, z wiernym odwzorowaniem kart (pamięć planarna, przełączanie stron, podział ekranu przy jeździe). Ekran tytułowy zgadza się z DOSBoksem co do piksela.</li>
+    <li><b>Dźwięk jak w epoce.</b> PC speaker w każdej grze, a w Street Rod 2 muzyka AdLib przez emulator układu OPL (Nuked-OPL3).</li>
+    <li><b>Okno i pełny ekran.</b> Obraz 320×200 skalowany do monitora: 4:3, całkowite powiększenie albo rozciągnięty, z ostrymi pikselami. Rozdzielczość pełnego ekranu do wyboru. <kbd>Alt</kbd>+<kbd>Enter</kbd> lub <kbd>F11</kbd> przełącza pełny ekran.</li>
+    <li><b>Właściwe tempo.</b> Zegar gry chodzi jak w prawdziwym PC, niezależnie od szybkości procesora.</li>
+    <li><b>Szafa grająca na starcie.</b> Oryginalny ekran wyboru grafiki i dźwięku zastępuje pytanie z zabezpieczenia przed kopiowaniem. Na drugiej stronie są opcje portu: ekran, skalowanie i mysz.</li>
+    <li><b>Zapis i odczyt gry</b> jak w oryginale, osobno dla każdej gry. Pliki oryginalnych gier zostają nietknięte.</li>
+    <li><b>Mysz i pady.</b> Mysz działa w oknie i na pełnym ekranie, pad zastępuje joystick.</li>
+  </ul>
+</section>
+
+<section id="pliki">
+  <h2>Czego potrzebujesz</h2>
+  <div class="box">
+    <p style="margin-top:0"><b>Pliki gier nie są częścią tego projektu.</b> Grafiki, dane i programy gier są chronione prawem autorskim. Potrzebna jest własna kopia przynajmniej jednej gry, w wersji dla DOS-a.</p>
+  </div>
+  <table>
+    <tr><th></th><th>Street Rod (1989)</th><th>Street Rod SE (2014)</th><th>Street Rod 2 (1991)</th></tr>
+    <tr><th>Folder obok programu</th><td><code>SR1</code></td><td><code>SRSE</code></td><td><code>SR2</code></td></tr>
+    <tr><th>Jak rozpoznać</th><td><code>SR.EXE</code>, <code>LIB1</code>, <code>LIB2</code></td><td><code>SRSE.EXE</code>, <code>LIB1</code>, <code>LIB2</code>, <code>LIB2C</code></td><td><code>SR.EXE</code>, <code>SR2_DATA</code>, <code>LIB1</code>–<code>LIB3</code>, pliki <code>.MUS</code></td></tr>
+    <tr><th>Uwagi</th><td>Do trybów CGA i Hercules potrzebny jest plik <code>LIB2C</code>; ten z wersji SE pasuje.</td><td>Ten sam program co Street Rod, inne dane.</td><td>Jedyna z trzech z muzyką AdLib.</td></tr>
+  </table>
+</section>
+
+<section id="instalacja">
+  <h2>Instalacja</h2>
+  <ol class="steps">
+    <li>Utwórz folder na port, np. <code>C:\Gry\StreetRod64</code>, i umieść w nim <code>StreetRod.exe</code>.</li>
+    <li>Skopiuj pliki gier do podfolderów <code>SR1</code>, <code>SRSE</code> i <code>SR2</code> (wystarczy jeden).</li>
+    <li>Uruchom <code>StreetRod.exe</code> i wybierz grę. Jeśli Windows pokaże ostrzeżenie „System Windows ochronił ten komputer”, wybierz <i>Więcej informacji → Uruchom mimo to</i>. Program nie jest podpisany cyfrowo.</li>
+  </ol>
+  <pre><code>C:\Gry\StreetRod64\
+  StreetRod.exe
+  SR1\    SR.EXE  LIB1  LIB2 ...
+  SRSE\   SRSE.EXE  LIB1  LIB2  LIB2C ...
+  SR2\    SR.EXE  SR2_DATA  LIB1  LIB2  LIB3 ...</code></pre>
+  <p>Ustawienia (<code>streetrod64.ini</code>), zapisy gier (osobno dla każdej gry) i dziennik <code>streetrod64.log</code>, przydatny przy zgłaszaniu błędów, trafiają do <code>%APPDATA%\StreetRod64\StreetRod64</code>.</p>
+</section>
+
+<section id="sterowanie">
+  <h2>Sterowanie</h2>
+  <table>
+    <tr><th>Gra</th><td>Jak w oryginale: mysz, klawiatura albo joystick (pad).</td></tr>
+    <tr><th><kbd>Alt</kbd>+<kbd>Enter</kbd>, <kbd>F11</kbd></th><td>pełny ekran / okno</td></tr>
+    <tr><th><kbd>Alt</kbd>+<kbd>R</kbd></th><td>następna rozdzielczość pełnego ekranu</td></tr>
+    <tr><th><kbd>Alt</kbd>+<kbd>S</kbd></th><td>skalowanie: 4:3 / całkowite / rozciągnięte</td></tr>
+    <tr><th><kbd>Alt</kbd>+<kbd>F</kbd></th><td>filtr obrazu: ostry / najbliższy piksel / wygładzony</td></tr>
+    <tr><th><kbd>Ctrl</kbd>+<kbd>F11</kbd></th><td>zrzut ekranu</td></tr>
+    <tr><th><kbd>Ctrl</kbd>+<kbd>F12</kbd></th><td>przechwycenie / zwolnienie myszy</td></tr>
+  </table>
+  <p>Parametry wiersza poleceń (<code>StreetRod.exe --help</code>): <code>--fullscreen</code> / <code>--windowed</code>, <code>--res 1920x1080</code>, <code>--scale 4:3|integer|stretch</code>, <code>--filter sharp|nearest|linear</code>, <code>--adapter cga|ega|vga|hercules|tandy</code>, <code>--mono-color white|green|amber</code> (kolor monitora Hercules), <code>--sound adlib|speaker|none</code>, <code>--volume</code>, <code>--speed</code> (tempo gry, 1 = oryginalne), <code>--save-dir</code>, <code>--list-modes</code>.</p>
+</section>
+
+<section id="jak-to-dziala">
+  <h2>Jak to działa</h2>
+  <p>Gry z lat 1989–1991 rozmawiały bezpośrednio ze sprzętem: pisały do pamięci karty graficznej, programowały jej rejestry przez porty, czytały klawiaturę w przerwaniu i liczyły czas w przerwaniu zegara. Port nie emuluje procesora. Kod gry, przetłumaczony na C, działa natywnie, a pod nim stoi wirtualny sprzęt PC na bibliotece <a href="https://www.libsdl.org/">SDL3</a>:</p>
+  <ul class="features">
+    <li><b>Rekompilacja statyczna:</b> rozpakowany plik <code>SR.EXE</code> (kompresja EXEPACK) jest tłumaczony funkcja po funkcji z 16-bitowego kodu x86 na C. Analiza zaczęła się w Ghidrze.</li>
+    <li><b>Ekran:</b> modele kart EGA/VGA, CGA, Tandy 1000 i Hercules z ich pamięcią, rejestrami i paletami. Gotowa klatka trafia do tekstury skalowanej przez kartę graficzną.</li>
+    <li><b>Zegar, klawiatura, mysz, joystick:</b> układ PIT i przerwania BIOS-u i DOS-a z zachowaniem oryginalnych kodów klawiszy i rytmu zegara.</li>
+    <li><b>Dźwięk:</b> PC speaker odtwarzany z dokładnością do mikrosekundy, AdLib przez Nuked-OPL3.</li>
+    <li><b>Pliki:</b> gra widzi swoje nazwy plików z DOS-a. Odczyt idzie z folderu gry, zapis zawsze do folderu użytkownika.</li>
+    <li><b>Narzędzia:</b> <code>srtool</code> zdejmuje EXEPACK i wyciąga grafiki z archiwów <code>LIB</code>, <code>srviewer</code> je pokazuje. Opis formatów i warstwy sprzętowej jest w repozytorium.</li>
+  </ul>
+  <p>Publiczne repozytorium <a href="https://github.com/kadece/StreetRod64">StreetRod64</a> zawiera silnik (wirtualny sprzęt i warstwę SDL3) oraz narzędzia. Nie ma w nim plików ani kodu gier.</p>
+</section>
+
+<section id="linki">
+  <h2>Linki</h2>
+  <ul class="features">
+    <li><a href="https://github.com/kadece/StreetRod64">Kod silnika i narzędzi</a>, <a href="https://github.com/kadece/StreetRod64/blob/main/docs/platform.md">opis warstwy sprzętowej</a>, <a href="https://github.com/kadece/StreetRod64/blob/main/docs/formats.md">formaty plików gry</a>.</li>
+    <li><a href="https://kadece.github.io/Polanie-Win64/">Polanie na Windows 64-bit</a>: inny port tego samego autora.</li>
+  </ul>
+</section>
+
+<section id="podziekowania">
+  <h2>Podziękowania i licencje</h2>
+  <ul class="features">
+    <li><b>Street Rod</b> i <b>Street Rod 2</b>: California Dreams / Logical Design Works (1989, 1991). Prawa do gier i ich danych należą do ich właścicieli.</li>
+    <li><b>Nuked-OPL3</b>, Nuke.YKT: emulator układu OPL (LGPL 2.1+).</li>
+    <li><b>SDL3</b> (licencja zlib).</li>
+    <li><b>font8x8</b>, Daniel Hepper: czcionka trybów tekstowych (domena publiczna).</li>
+    <li><b>Ghidra</b> (NSA, Apache 2.0) i <b>Capstone</b> (BSD): analiza i tłumaczenie kodu.</li>
+  </ul>
+</section>
+
+<section id="english">
+  <div class="en">
+    <h3 style="margin-top:0">In English</h3>
+    <p style="margin:0"><i>Street Rod</i> (1989), the fan-made <i>Street Rod SE</i> (2014) and <i>Street Rod 2</i> (1991) are classic DOS games about buying, building and racing hot rods in 1960s California. This project ports them to 64-bit Windows without an emulator: the original 16-bit x86 code is statically recompiled to C and runs on a virtual PC hardware layer built on SDL3, with faithful CGA, EGA, VGA, Hercules and Tandy graphics, PC speaker and AdLib sound (Nuked-OPL3), correct timing, window or full screen with selectable resolution and scaling, and the original save and load. One <code>StreetRod.exe</code> finds the games in the folders <code>SR1</code>, <code>SRSE</code> and <code>SR2</code> next to it and lets you choose. You need your own copy of the DOS games. No build is offered for download yet.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Projekt hobbystyczny, niezwiązany z autorami ani wydawcą gier. Kod silnika: <a href="https://github.com/kadece/StreetRod64">github.com/kadece/StreetRod64</a>.
+  </div>
+</footer>
+
+</body>
+</html>
