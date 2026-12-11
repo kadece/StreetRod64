@@ -6,6 +6,9 @@ użytkownik ma u siebie; repozytorium ich nie zawiera.
 
 Plan prac: dokument „Street Rod Win64 – plan portu” w projekcie.
 
+Strona projektu: https://kadece.github.io/StreetRod64/ (źródło w `docs/index.html`,
+GitHub Pages z gałęzi `main`, folder `/docs`).
+
 ## Stan
 
 Etap 1 (formaty danych):
