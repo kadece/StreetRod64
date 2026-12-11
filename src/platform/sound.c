@@ -46,6 +46,7 @@ static struct {
     uint8_t timer_ctl;
     double timer_expire[2];   /* virtual us, 0 = stopped */
     double io_us;             /* time spent in status reads (see opl_now) */
+    double opl_last_t;        /* time of the last queued OPL write */
 #ifdef SR_WITH_OPL
     opl3_chip opl;
 #endif
@@ -57,6 +58,14 @@ static void push_event(uint8_t type, uint16_t reg, uint8_t val)
     if (s.qtail - s.qhead >= QUEUE) return; /* output stalled: drop */
     struct event *e = &s.q[s.qtail++ % QUEUE];
     e->t = (double)hw_now_us();
+    /* A real AdLib needs about 23 us after each data write, and drivers
+     * wait that long; recompiled code writes with no gap at all. Keep the
+     * gap, or a key-off followed at once by a key-on lands in one OPL
+     * sample and the note is never retriggered (it stays silent). */
+    if (type == EV_OPL) {
+        if (e->t < s.opl_last_t + 23.0) e->t = s.opl_last_t + 23.0;
+        s.opl_last_t = e->t;
+    }
     e->type = type;
     e->reg = reg;
     e->val = val;
