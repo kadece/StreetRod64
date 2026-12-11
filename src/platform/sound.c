@@ -117,6 +117,11 @@ void sound_adlib_out(uint16_t port, uint8_t v)
         return;
     }
     if (r >= 0xB0 && r <= 0xB8 && (v & 0x20)) hw_log(1, "adlib: first note played");
+    {
+        static FILE *tr; static int init;
+        if (!init) { init = 1; const char *p = getenv("SR_OPLTRACE"); if (p) tr = fopen(p, "w"); }
+        if (tr) fprintf(tr, "%.0f %02X %02X\n", now, r, v);
+    }
     push_event(EV_OPL, r, v);
 }
 
