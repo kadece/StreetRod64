@@ -112,10 +112,10 @@
     <h1>Street Rod 64</h1>
     <p class="lead"><i>Street Rod</i> (1989), <i>Street Rod SE</i> i <i>Street Rod 2</i> (1991): kupujesz stare auto z gazety, składasz je w garażu i ścigasz się po mieście lat 60. Teraz na współczesnym <b>Windows 64-bit</b>, bez DOSBoksa, w jednym programie z wyborem gry.</p>
     <div class="buttons">
-      <a class="btn" href="https://github.com/kadece/StreetRod64">Kod silnika na GitHubie</a>
-      <a class="btn ghost" href="#jak-to-dziala">Jak to działa</a>
+      <a class="btn" href="https://github.com/kadece/StreetRod64/archive/refs/heads/builds.zip">Pobierz najnowszą wersję (.zip)</a>
+      <a class="btn ghost" href="https://github.com/kadece/StreetRod64">Kod silnika na GitHubie</a>
     </div>
-    <p class="note">Gotowej wersji do pobrania jeszcze tu nie ma. Do gry potrzebna będzie własna kopia oryginalnych gier dla DOS-a. Opis niżej.</p>
+    <p class="note">Paczka zawiera sam program. Do gry potrzebna jest własna kopia oryginalnych gier dla DOS-a. Opis niżej.</p>
   </div>
 </header>
 
@@ -171,7 +171,7 @@
 <section id="instalacja">
   <h2>Instalacja</h2>
   <ol class="steps">
-    <li>Utwórz folder na port, np. <code>C:\Gry\StreetRod64</code>, i umieść w nim <code>StreetRod.exe</code>.</li>
+    <li>Pobierz <a href="https://github.com/kadece/StreetRod64/archive/refs/heads/builds.zip">najnowszą wersję</a> i rozpakuj ją do <b>nowego, osobnego folderu</b>, np. <code>C:\Gry\StreetRod64</code>.</li>
     <li>Skopiuj pliki gier do podfolderów <code>SR1</code>, <code>SRSE</code> i <code>SR2</code> (wystarczy jeden).</li>
     <li>Uruchom <code>StreetRod.exe</code> i wybierz grę. Jeśli Windows pokaże ostrzeżenie „System Windows ochronił ten komputer”, wybierz <i>Więcej informacji → Uruchom mimo to</i>. Program nie jest podpisany cyfrowo.</li>
   </ol>
@@ -180,7 +180,7 @@
   SR1\    SR.EXE  LIB1  LIB2 ...
   SRSE\   SRSE.EXE  LIB1  LIB2  LIB2C ...
   SR2\    SR.EXE  SR2_DATA  LIB1  LIB2  LIB3 ...</code></pre>
-  <p>Ustawienia (<code>streetrod64.ini</code>), zapisy gier (osobno dla każdej gry) i dziennik <code>streetrod64.log</code>, przydatny przy zgłaszaniu błędów, trafiają do <code>%APPDATA%\StreetRod64\StreetRod64</code>.</p>
+  <p>Paczka zawiera też <code>CZYTAJ.txt</code> z tą instrukcją i <code>WERSJA.txt</code> z datą i numerem wersji. Ustawienia (<code>streetrod64.ini</code>), zapisy gier (osobno dla każdej gry) i dziennik <code>streetrod64.log</code>, przydatny przy zgłaszaniu błędów, trafiają do <code>%APPDATA%\StreetRod64\StreetRod64</code>.</p>
 </section>
 
 <section id="sterowanie">
@@ -233,7 +233,7 @@
 <section id="english">
   <div class="en">
     <h3 style="margin-top:0">In English</h3>
-    <p style="margin:0"><i>Street Rod</i> (1989), the fan-made <i>Street Rod SE</i> (2014) and <i>Street Rod 2</i> (1991) are classic DOS games about buying, building and racing hot rods in 1960s California. This project ports them to 64-bit Windows without an emulator: the original 16-bit x86 code is statically recompiled to C and runs on a virtual PC hardware layer built on SDL3, with faithful CGA, EGA, VGA, Hercules and Tandy graphics, PC speaker and AdLib sound (Nuked-OPL3), correct timing, window or full screen with selectable resolution and scaling, and the original save and load. One <code>StreetRod.exe</code> finds the games in the folders <code>SR1</code>, <code>SRSE</code> and <code>SR2</code> next to it and lets you choose. You need your own copy of the DOS games. No build is offered for download yet.</p>
+    <p style="margin:0"><i>Street Rod</i> (1989), the fan-made <i>Street Rod SE</i> (2014) and <i>Street Rod 2</i> (1991) are classic DOS games about buying, building and racing hot rods in 1960s California. This project ports them to 64-bit Windows without an emulator: the original 16-bit x86 code is statically recompiled to C and runs on a virtual PC hardware layer built on SDL3, with faithful CGA, EGA, VGA, Hercules and Tandy graphics, PC speaker and AdLib sound (Nuked-OPL3), correct timing, window or full screen with selectable resolution and scaling, and the original save and load. One <code>StreetRod.exe</code> finds the games in the folders <code>SR1</code>, <code>SRSE</code> and <code>SR2</code> next to it and lets you choose. You need your own copy of the DOS games. Unzip the <a href="https://github.com/kadece/StreetRod64/archive/refs/heads/builds.zip">latest build</a> into a new folder, copy the games next to <code>StreetRod.exe</code> and run it.</p>
   </div>
 </section>
 
@@ -241,7 +241,7 @@
 
 <footer>
   <div class="wrap">
-    Projekt hobbystyczny, niezwiązany z autorami ani wydawcą gier. Kod silnika: <a href="https://github.com/kadece/StreetRod64">github.com/kadece/StreetRod64</a>.
+    Projekt hobbystyczny, niezwiązany z autorami ani wydawcą gier. Kod silnika: <a href="https://github.com/kadece/StreetRod64">github.com/kadece/StreetRod64</a>. Gotowe wersje: gałąź <a href="https://github.com/kadece/StreetRod64/tree/builds"><code>builds</code></a>.
   </div>
 </footer>
 
