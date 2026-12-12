@@ -70,9 +70,15 @@
   }
   h3 { color: var(--yellow-2); margin: 22px 0 6px; font-size: 19px; }
 
-  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  /* Screenshots are stored at the game's own resolution (320x200, text mode
+     640x400). The script below shows them only at whole multiples of that in
+     real screen pixels, so every game pixel is the same size. */
+  .shots { max-width: 1380px; margin: 0 auto; padding: 36px 10px 8px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; justify-content: center; }
   figure { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 8px; }
-  figure img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+  figure img { width: 100%; height: auto; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .gallery.exact figure { justify-self: center; padding: 6px; }
+  .gallery.exact figure img { max-width: none; }
   figcaption { font-size: 14px; color: var(--muted); padding: 6px 2px 0; }
 
   ul.features { padding-left: 20px; }
@@ -119,13 +125,11 @@
   </div>
 </header>
 
-<main class="wrap">
-
-<section>
-  <div class="gallery">
+<section class="shots">
+  <div class="gallery" id="gallery">
     <figure style="grid-column: 1 / -1"><img src="img/jazda.png" alt="Jazda: widok zza kierownicy, deska rozdzielcza z obrotomierzem i prędkościomierzem, droga i miasto w oddali" loading="lazy"><figcaption>Street Rod: przejażdżka po mieście, z deską rozdzielczą jak w oryginale (VGA).</figcaption></figure>
     <figure><img src="img/wybor-gry.png" alt="Ekran wyboru gry w stylu DOS: Street Rod, Street Rod SE, Street Rod 2" loading="lazy"><figcaption>Jeden program, trzy gry: wybór na starcie.</figcaption></figure>
-    <figure><img src="img/szafa-grajaca.png" alt="Szafa grająca: wybór grafiki (CGA, EGA, VGA, Hercules, Tandy) i dźwięku" loading="lazy"><figcaption>Szafa grająca: tryb graficzny i dźwięk do wyboru, jak w oryginale.</figcaption></figure>
+    <figure><img src="img/szafa-grajaca.png" alt="Szafa grająca: wybór grafiki (CGA, EGA, VGA, Hercules, Tandy) i dźwięku (AdLib, PC speaker, cisza)" loading="lazy"><figcaption>Szafa grająca w Street Rod 2: tryb graficzny i dźwięk (AdLib, PC speaker) do wyboru.</figcaption></figure>
     <figure><img src="img/opcje-portu.png" alt="Strona opcji szafy grającej: ekran, skalowanie, mysz" loading="lazy"><figcaption>Opcje portu w tej samej szafie: okno lub pełny ekran, skalowanie, mysz.</figcaption></figure>
     <figure><img src="img/sr1-tytul.png" alt="Ekran tytułowy Street Rod: para w czerwonym kabriolecie" loading="lazy"><figcaption>Ekran tytułowy Street Rod, co do piksela jak w DOS-ie.</figcaption></figure>
     <figure><img src="img/gazeta.png" alt="Gazeta Los Angeles News z ogłoszeniami: części i używane auta" loading="lazy"><figcaption>Gazeta z 1963 roku: ogłoszenia z częściami i używanymi autami.</figcaption></figure>
@@ -134,6 +138,8 @@
     <figure><img src="img/sr2-tytul.png" alt="Ekran tytułowy Street Rod II" loading="lazy"><figcaption>Street Rod 2, z muzyką AdLib.</figcaption></figure>
   </div>
 </section>
+
+<main class="wrap">
 
 <section id="o-projekcie">
   <h2>O projekcie</h2>
@@ -244,6 +250,44 @@
     Projekt hobbystyczny, niezwiązany z autorami ani wydawcą gier. Kod silnika: <a href="https://github.com/kadece/StreetRod64">github.com/kadece/StreetRod64</a>. Gotowe wersje: gałąź <a href="https://github.com/kadece/StreetRod64/tree/builds"><code>builds</code></a>.
   </div>
 </footer>
+
+<script>
+(function () {
+  var g = document.getElementById('gallery');
+  if (!g || !window.devicePixelRatio) return;
+  var BASE = 320, GAP = 14, PAD = 14;
+  function layout() {
+    var dpr = window.devicePixelRatio || 1;
+    var width = g.clientWidth;
+    // The most columns in which a 320-pixel screen still gets at least 2x
+    // (or 1x on a very small screen), counted in real screen pixels.
+    var cols = 1, k = 1;
+    for (var c = 3; c >= 1; c--) {
+      var kk = Math.floor(((width - (c - 1) * GAP) / c - PAD) * dpr / BASE);
+      if (kk >= 2 || c === 1) { cols = c; k = Math.max(1, Math.min(kk, 3)); break; }
+    }
+    g.classList.add('exact');
+    g.style.gridTemplateColumns = 'repeat(' + cols + ', auto)';
+    var figs = g.querySelectorAll('figure');
+    for (var i = 0; i < figs.length; i++) {
+      var f = figs[i], img = f.querySelector('img');
+      var nw = img.naturalWidth, nh = img.naturalHeight;
+      if (!nw) { img.addEventListener('load', layout, { once: true }); continue; }
+      var big = f.style.gridColumn !== '';
+      var avail = (big ? width : (width - (cols - 1) * GAP) / cols) - PAD;
+      var m = Math.min(Math.floor(avail * dpr / nw), Math.round(k * BASE / nw * (big ? 2 : 1)) || 1);
+      if (big) m = Math.min(m, 4);
+      if (m < 1) m = 1;
+      img.style.width = (nw * m / dpr) + 'px';
+      img.style.height = (nh * m / dpr) + 'px';
+      f.style.width = (nw * m / dpr + PAD) + 'px';
+    }
+  }
+  window.addEventListener('resize', layout);
+  if (document.readyState === 'complete') layout(); else window.addEventListener('load', layout);
+  layout();
+})();
+</script>
 
 </body>
 </html>
