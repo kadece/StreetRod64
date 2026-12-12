@@ -62,7 +62,8 @@ hwdemo --fullscreen --res 1920x1080 --scale 4:3
 
 Klawisze w grze i w `hwdemo`: Alt+Enter lub F11 – pełny ekran, Alt+R –
 następna rozdzielczość pełnoekranowa, Alt+S – skalowanie, Alt+F – filtr,
-Ctrl+F11 – zrzut ekranu, Ctrl+F12 – przechwycenie myszy. `--help` pokazuje
+Ctrl+F11 – zrzut ekranu, Ctrl+F12 – przechwycenie myszy, Esc – zwolnienie myszy
+(kliknięcie w okno łapie ją z powrotem). `--help` pokazuje
 wszystkie opcje.
 
 Klawisze w `srviewer`: strzałki lewo/prawo – obrazek, PgUp/PgDn – plik,

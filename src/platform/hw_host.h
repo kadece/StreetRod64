@@ -68,6 +68,9 @@ void hw_input_mouse(double fx, double fy, int buttons);
  * frame. Moves the driver position and adds mickeys at the driver's default
  * ratio (8 mickeys per 8 virtual pixels across, 16 per 8 down). */
 void hw_input_mouse_rel(double dx, double dy, int buttons);
+/* Nonzero once the game has reset the INT 33h driver: only then is there a
+ * game cursor worth capturing the host mouse for. */
+int hw_mouse_in_use(void);
 /* Joystick A: axes -1..1, buttons bit 0/1. present = a device is attached. */
 void hw_input_joystick(int present, double x, double y, int buttons);
 

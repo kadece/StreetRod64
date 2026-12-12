@@ -14,6 +14,7 @@ static struct {
     double rel_x, rel_y;    /* sub-pixel remainder of relative motion */
     int presses[3], releases[3];
     int prev_buttons;
+    int in_use;             /* the game has reset the driver (AX=0/21h) */
 } m;
 
 static void space(int *w, int *h) { video_mouse_cursor_space(w, h); }
@@ -78,13 +79,15 @@ void hw_input_mouse_rel(double dx, double dy, int buttons)
     set_buttons(buttons);
 }
 
+int hw_mouse_in_use(void) { return m.in_use; }
+
 void hw_int33(uint16_t r[4])
 {
     hw_poll();
     if (!g_cfg.mouse) { r[0] = 0; return; }
     int b;
     switch (r[0]) {
-    case 0x00: case 0x21: reset(); r[0] = 0xFFFF; r[1] = 2; break;
+    case 0x00: case 0x21: reset(); m.in_use = 1; r[0] = 0xFFFF; r[1] = 2; break;
     case 0x01: if (m.visible < 0) m.visible++; break;
     case 0x02: m.visible--; break;
     case 0x03: r[1] = (uint16_t)m.buttons; r[2] = (uint16_t)m.x; r[3] = (uint16_t)m.y; break;
