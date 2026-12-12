@@ -42,6 +42,8 @@ static struct {
     const char *script;    /* SR64_TEST_SCRIPT, consumed as it runs */
     uint64_t script_wait;  /* SDL ticks (ms) when the next step may run */
     int shot_count;
+    uint8_t swallow_up;   /* mouse button whose release the game must not see */
+    int released;         /* Esc freed the mouse; a click takes it back */
     FILE *log;             /* streetrod64.log in the save folder */
 } f;
 
@@ -233,6 +235,21 @@ static void update_title(void)
 
 static void screenshot(const char *path);
 
+/* The host mouse is captured (relative mode) while the game uses a mouse,
+ * capture is enabled, the window has focus and Esc has not freed it. The
+ * launcher has no mouse, so its Esc (quit) is never needed to free one. */
+static int capture_wanted(void)
+{
+    return f.set.hw.mouse && f.set.mouse_capture && hw_mouse_in_use() && !f.released &&
+           (SDL_GetWindowFlags(f.win) & SDL_WINDOW_INPUT_FOCUS);
+}
+
+static void sync_capture(void)
+{
+    bool want = capture_wanted() != 0;
+    if (SDL_GetWindowRelativeMouseMode(f.win) != want) SDL_SetWindowRelativeMouseMode(f.win, want);
+}
+
 static int hotkey(const SDL_KeyboardEvent *k)
 {
     SDL_Keymod mod = k->mod;
@@ -262,7 +279,8 @@ static int hotkey(const SDL_KeyboardEvent *k)
     if (ctrl && k->scancode == SDL_SCANCODE_F12) {
         if (!k->repeat) {
             f.set.mouse_capture = !SDL_GetWindowRelativeMouseMode(f.win);
-            SDL_SetWindowRelativeMouseMode(f.win, f.set.mouse_capture != 0);
+            f.released = 0;
+            sync_capture();
         }
         return 1;
     }
@@ -359,6 +377,14 @@ static void host_pump(void)
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP: {
             if (hotkey(&e.key)) break;
+            /* Esc frees a captured mouse (to resize or leave the window) and
+             * still reaches the game, which uses it itself. A click in the
+             * window captures the mouse again. */
+            if (e.key.down && !e.key.repeat && e.key.scancode == SDL_SCANCODE_ESCAPE &&
+                SDL_GetWindowRelativeMouseMode(f.win)) {
+                f.released = 1;
+                sync_capture();
+            }
             uint16_t c = xt_code(e.key.scancode);
             if (c) hw_input_key(c, e.key.down);
             break;
@@ -366,10 +392,24 @@ static void host_pump(void)
         case SDL_EVENT_MOUSE_MOTION:
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         case SDL_EVENT_MOUSE_BUTTON_UP: {
+            if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN && f.released) {
+                /* This click only takes the mouse back; the game never sees it. */
+                f.released = 0;
+                sync_capture();
+                f.swallow_up = e.button.button;
+                break;
+            }
+            if (e.type == SDL_EVENT_MOUSE_BUTTON_UP && f.swallow_up == e.button.button) {
+                f.swallow_up = 0;
+                break;
+            }
             float mx, my;
             SDL_MouseButtonFlags b = SDL_GetMouseState(&mx, &my);
             int buttons = ((b & SDL_BUTTON_LMASK) ? 1 : 0) | ((b & SDL_BUTTON_RMASK) ? 2 : 0) |
                           ((b & SDL_BUTTON_MMASK) ? 4 : 0);
+            if (f.swallow_up == SDL_BUTTON_LEFT) buttons &= ~1;
+            if (f.swallow_up == SDL_BUTTON_RIGHT) buttons &= ~2;
+            if (f.swallow_up == SDL_BUTTON_MIDDLE) buttons &= ~4;
             if (SDL_GetWindowRelativeMouseMode(f.win)) {
                 /* Captured: 1 host pixel moves about 1 game pixel (times
                  * mouse_speed), and the motion never stops at a window edge. */
@@ -389,10 +429,11 @@ static void host_pump(void)
             break;
         }
         case SDL_EVENT_WINDOW_FOCUS_GAINED:
-            if (f.set.hw.mouse && f.set.mouse_capture) SDL_SetWindowRelativeMouseMode(f.win, true);
+            f.released = 0;
+            sync_capture();
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST:
-            SDL_SetWindowRelativeMouseMode(f.win, false);
+            sync_capture();
             break;
         case SDL_EVENT_GAMEPAD_ADDED:
         case SDL_EVENT_JOYSTICK_ADDED:
@@ -413,6 +454,7 @@ static void host_pump(void)
         default: break;
         }
     }
+    sync_capture(); /* the game may have just reset its mouse driver */
     update_joystick();
 }
 
@@ -545,7 +587,7 @@ int main(int argc, char **argv)
     apply_fullscreen();
     update_title();
     SDL_HideCursor();
-    if (f.set.hw.mouse && f.set.mouse_capture) SDL_SetWindowRelativeMouseMode(f.win, true);
+    sync_capture();
 
     if (f.set.hw.sound != HW_SOUND_NONE) {
         SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, f.set.hw.audio_rate};

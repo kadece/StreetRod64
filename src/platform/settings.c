@@ -242,5 +242,6 @@ void sr_settings_usage(FILE *out)
             "  --save-dir DIR               folder for saved games\n"
             "  --list-modes                 print full-screen resolutions and exit\n"
             "Keys: Alt+Enter/F11 full screen, Alt+R resolution, Alt+S scaling,\n"
-            "      Alt+F filter, Ctrl+F11 screenshot, Ctrl+F12 capture/release mouse.\n");
+            "      Alt+F filter, Ctrl+F11 screenshot, Ctrl+F12 capture/release mouse,\n"
+            "      Esc releases the mouse, a click captures it again.\n");
 }
