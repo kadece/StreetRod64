@@ -13,6 +13,7 @@
 
 static const char *adapter_names[] = {"ask", "cga", "ega", "vga", "hercules", "tandy"};
 static const char *sound_names[] = {"none", "speaker", "adlib"};
+static const char *extra_names[] = {"off", "effects", "all"};
 static const char *scale_names[] = {"4:3", "integer", "stretch"};
 static const char *filter_names[] = {"sharp", "nearest", "linear"};
 
@@ -90,6 +91,11 @@ int sr_settings_set(struct sr_settings *s, const char *key, const char *v)
         i = atoi(v);
         if (i < 0 || i > 100) return -1;
         s->hw.volume = i;
+        return 0;
+    }
+    if (!strcasecmp(key, "extra_sound")) {
+        if ((i = lookup(v, extra_names, 3)) < 0) return -1;
+        s->extra_sound = i;
         return 0;
     }
     if (!strcasecmp(key, "audio_rate")) {
@@ -175,8 +181,8 @@ int sr_settings_save(const struct sr_settings *s, const char *path)
     fprintf(f, "window = %dx%d\n", s->win_w, s->win_h);
     fprintf(f, "scale = %s\nfilter = %s\nvsync = %d\n", scale_names[s->scale], filter_names[s->filter], s->vsync);
     fprintf(f, "adapter = %s\nmono_color = %06X\n", adapter_names[s->hw.adapter], s->hw.mono_color);
-    fprintf(f, "[sound]\nsound = %s\nvolume = %d\naudio_rate = %d\n", sound_names[s->hw.sound], s->hw.volume,
-            s->hw.audio_rate);
+    fprintf(f, "[sound]\nsound = %s\nvolume = %d\naudio_rate = %d\nextra_sound = %s\n", sound_names[s->hw.sound],
+            s->hw.volume, s->hw.audio_rate, extra_names[s->extra_sound]);
     fprintf(f, "[input]\nmouse = %d\nmouse_capture = %d\nmouse_speed = %g\njoystick = %d\n", s->hw.mouse,
             s->mouse_capture, s->mouse_speed, s->hw.joystick);
     /* game_dir is not stored: it is the exe's folder unless --game-dir says otherwise */

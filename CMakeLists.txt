@@ -41,6 +41,7 @@ add_library(srhw STATIC
   src/platform/timer.c
   src/platform/keyboard.c
   src/platform/sound.c
+  src/platform/pcm.c
   src/platform/joystick.c
   src/platform/mouse.c
   src/platform/files.c

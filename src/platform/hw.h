@@ -149,6 +149,26 @@ uint8_t hw_bios_shift_flags(void);    /* AH=02h, also 0040:0017 */
  * 0Bh, 0Fh, 21h. Reports no mouse when the configuration disables it. */
 void hw_int33(uint16_t regs[4]);
 
+/* ------------------------------------------------------ sampled sound */
+
+/* Four sample channels for replacement sounds, modelled on the Amiga's:
+ * channels 0 and 3 play on the left, 1 and 2 on the right. Not a PC device;
+ * the original game code never uses them. Sample data is 8-bit signed and
+ * must stay valid while it plays. */
+#define HW_PCM_CHANNELS 4
+/* Start a sample on a channel, replacing what it played. hz = samples per
+ * second, volume 0-64, loops = number of passes, 0 = until stopped. */
+void hw_pcm_play(int ch, const int8_t *data, uint32_t len, double hz, int volume, int loops);
+/* Change the rate and volume of a playing channel (hz 0 keeps the rate). */
+void hw_pcm_set(int ch, double hz, int volume);
+void hw_pcm_stop(int ch);
+int hw_pcm_busy(int ch);
+/* A player routine, called at its exact place in the audio stream while
+ * sound is rendered (from hw_poll()). It returns the microseconds until its
+ * next call. NULL removes it. Not called when there is no sound output. */
+typedef uint32_t (*hw_pcm_tick_fn)(void);
+void hw_pcm_set_tick(hw_pcm_tick_fn fn);
+
 /* -------------------------------------------------------- interrupts */
 
 /* The Microsoft C union REGS layout (little endian), so int86() calls can
@@ -204,7 +224,8 @@ void hw_log(int once, const char *fmt, ...);
 void hw_fatal(const char *fmt, ...);
 
 /* Front-end options for a game's setup screen, by name: "fullscreen" (0/1),
- * "scale" (4:3, integer, stretch), "mouse" (0/1). set != NULL changes the
+ * "scale" (4:3, integer, stretch), "mouse" (0/1), "extra_sound" (off,
+ * effects, all: replacement sounds the game may offer). set != NULL changes the
  * option (kept in the settings file); cur receives the current value.
  * Returns 0, or -1 if the option is unknown or there is no front end. */
 int hw_option(const char *key, const char *set, char *cur, size_t cur_len);

@@ -20,6 +20,7 @@ struct sr_settings {
     int vsync;
     int mouse_capture;     /* relative mouse while the window has focus */
     double mouse_speed;    /* captured: game pixels per host pixel */
+    int extra_sound;       /* the game's replacement sounds: 0 off, 1 effects, 2 effects + music */
     int list_modes;        /* --list-modes: print and exit */
     char title[64];
     int file_version;      /* settings_version read from the ini (0 = none) */

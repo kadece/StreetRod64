@@ -484,6 +484,10 @@ static int host_option(const char *key, const char *set, char *cur, int cur_len)
     } else if (!SDL_strcasecmp(key, "mouse")) {
         if (set) f.set.hw.mouse = set[0] == '1';
         if (cur) SDL_snprintf(cur, (size_t)cur_len, "%d", f.set.hw.mouse ? 1 : 0);
+    } else if (!SDL_strcasecmp(key, "extra_sound")) {
+        static const char *extra[] = {"off", "effects", "all"};
+        if (set && sr_settings_set(&f.set, "extra_sound", set) != 0) return -1;
+        if (cur) SDL_snprintf(cur, (size_t)cur_len, "%s", extra[f.set.extra_sound]);
     } else {
         return -1;
     }
