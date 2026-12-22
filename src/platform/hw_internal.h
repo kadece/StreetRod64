@@ -51,6 +51,10 @@ void sound_adlib_out(uint16_t port, uint8_t v);
 uint8_t sound_adlib_in(uint16_t port);
 void sound_update(uint64_t now);
 
+/* pcm.c */
+void pcm_init(void);
+void pcm_render(double t_us, double dt_us, double *l, double *r); /* one output sample */
+
 /* joystick.c */
 void joy_out(void);
 uint8_t joy_in(void);

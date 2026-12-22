@@ -575,6 +575,59 @@ static void adlib_w(uint8_t reg, uint8_t v)
     hw_out8(0x389, v);
 }
 
+/* Frequency (rising zero crossings a second) and peak of one side of the
+ * last n frames. */
+static void measure(int side, int n, double *hz, int *peak)
+{
+    int c = 0, top = 0;
+    for (int i = audio_frames - n + 1; i < audio_frames; i++) {
+        int a = audio[(i - 1) * 2 + side], b = audio[i * 2 + side];
+        if (a < 0 && b >= 0) c++;
+        if (abs(b) > top) top = abs(b);
+    }
+    *hz = c * 48000.0 / n;
+    *peak = top;
+}
+
+static int pcm_ticks;
+static uint32_t pcm_tick(void) { pcm_ticks++; return 10000; }
+
+static void test_pcm(void)
+{
+    static const int8_t square[8] = {100, 100, 100, 100, -100, -100, -100, -100};
+    double hz;
+    int l, r;
+    boot(HW_ADAPTER_VGA, HW_SOUND_SPEAKER);
+    audio_frames = 0;
+    hw_pcm_play(0, square, 8, 8000, 64, 0); /* 1 kHz, left, for ever */
+    advance(300000);
+    measure(0, 9600, &hz, &l);
+    measure(1, 9600, &hz, &r);
+    CHECK(hz > 990 && hz < 1010);
+    CHECK(l > 3000 && l > r * 3);
+    hw_pcm_set(0, 4000, 32);
+    advance(300000);
+    int l2;
+    measure(0, 9600, &hz, &l2);
+    CHECK(hz > 490 && hz < 510);
+    CHECK(l2 < l * 0.6);
+    hw_pcm_stop(0);
+    CHECK(!hw_pcm_busy(0));
+    /* 100 passes of 1 ms end by themselves. */
+    hw_pcm_play(1, square, 8, 8000, 64, 100);
+    advance(50000);
+    CHECK(hw_pcm_busy(1));
+    advance(60000);
+    CHECK(!hw_pcm_busy(1));
+    pcm_ticks = 0;
+    hw_pcm_set_tick(pcm_tick);
+    advance(1000000);
+    CHECK(pcm_ticks >= 98 && pcm_ticks <= 102);
+    hw_pcm_set_tick(NULL);
+    measure(1, 9600, &hz, &r);
+    CHECK(r < 10);
+}
+
 static void test_adlib(void)
 {
     boot(HW_ADAPTER_VGA, HW_SOUND_ADLIB);
@@ -741,6 +794,7 @@ int main(int argc, char **argv)
     test_joystick();
     test_mouse();
     test_speaker();
+    test_pcm();
     test_adlib();
     test_files();
     test_settings();

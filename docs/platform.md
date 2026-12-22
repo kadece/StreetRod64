@@ -53,6 +53,7 @@ blocks the game.
 | Keyboard | 60h, 61h | XT scan codes (E0 prefix for extended keys); BIOS INT 9 keeps shift flags and the 16-key buffer; INT 16h; DOS getch/kbhit. |
 | PC speaker | 61h + PIT channel 2 | Square wave or direct bit toggling, with timing kept to the microsecond. |
 | AdLib | 388h/389h | Nuked-OPL3 in OPL2 mode, timers for the detection routine. |
+| Sample channels | none (`hw_pcm_*`) | Four Amiga-style 8-bit channels for replacement sounds a game may offer (ini key `extra_sound` = off, effects, all). The platform ships no samples. |
 | Game port | 201h | Axis time counted in port reads (centre about 256), 3 ms time-out; gamepads through SDL. |
 | Mouse | INT 33h | Functions 00h-08h, 0Bh, 0Fh, 21h; cursor drawn over the frame, not into video memory. |
 | BIOS data | 0400-04FF | Equipment word, video mode, shift flags, tick count; `hw_mem_sync_image()` copies it (and the ROM) into a recompiler's memory image. |

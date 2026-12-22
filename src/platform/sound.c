@@ -1,4 +1,4 @@
-/* sound.c - PC speaker and AdLib (OPL2) output.
+/* sound.c - PC speaker and AdLib (OPL2) output, plus the pcm.c channels.
  *
  * Port writes are stamped with virtual time and queued; sound_update()
  * renders audio up to "now", applying each write at its own sample, so the
@@ -74,6 +74,7 @@ static void push_event(uint8_t type, uint16_t reg, uint8_t val)
 void sound_init(void)
 {
     memset(&s, 0, sizeof s);
+    pcm_init();
     s.rate = g_cfg.audio_rate > 0 ? g_cfg.audio_rate : 48000;
     s.gen_us = (double)hw_now_us();
     s.adlib = g_cfg.sound == HW_SOUND_ADLIB;
@@ -194,7 +195,9 @@ static void render(int frames, double t0, double dt)
         s.hp_y = y;
         double spk = y * 9000.0 * vol;
 
-        double l = spk, r = spk;
+        double pl, pr;
+        pcm_render(t, dt, &pl, &pr);
+        double l = spk + pl * vol, r = spk + pr * vol;
 #ifdef SR_WITH_OPL
         if (s.adlib) {
             int16_t buf[2];
